@@ -1,0 +1,77 @@
+[project]
+name = "fibuklar-backend"
+version = "0.1.0"
+description = "FibuKlar — Buchhaltung fuer EUeR-Freelancer und Kleinunternehmer"
+requires-python = ">=3.12"
+
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "sqlalchemy>=2.0.36",
+    "alembic>=1.14",
+    "psycopg[binary]>=3.2",
+    "pydantic>=2.10",
+    "pydantic-settings>=2.6",
+    # Argon2id fuer Passwoerter (SECURITY.md §1) — bewusst nicht bcrypt
+    "argon2-cffi>=23.1",
+    "python-multipart>=0.0.20",
+    # TOTP fuer die 2FA-Pflicht
+    "pyotp>=2.9",
+    # Strukturierte JSON-Logs ohne PII (SECURITY.md §4)
+    "structlog>=24.4",
+    "boto3>=1.35",            # MinIO ueber die S3-API
+    "cryptography>=44.0",     # Application-Level-Verschluesselung
+    # Auswertungen als PDF. Bewusst nicht WeasyPrint, obwohl der Plan es
+    # nennt: Das braucht Pango, Cairo und GDK-Pixbuf im Abbild. Siehe
+    # docs/KORREKTUREN.md, Eintrag PDF-01.
+    "reportlab>=4.2",
+    # E-Rechnung: XRechnung und ZUGFeRD lesen (services/erechnung.py).
+    # lxml wegen der Namensraeume, pypdf fuer das in ZUGFeRD-PDFs
+    # eingebettete XML. pypdf liest ausserdem den SKR03-Kontenstamm ein
+    # (seed/extrahiere_skr03.py).
+    "lxml>=5.3",
+    "pypdf>=5.1",
+    # pypdf braucht Pillow, um die Seitenbilder einer eingescannten PDF
+    # herauszunehmen (services/beleg_ocr.py). Die Texterkennung selbst ist
+    # das Programm tesseract aus dem Abbild, kein Python-Paket.
+    "pillow>=11.0",
+    # Kein direkter Import im Code: pydantic braucht es zur Laufzeit fuer
+    # EmailStr. Ohne den Eintrag scheitert erst die Anmeldung, nicht der
+    # Start — deshalb steht es hier ausdruecklich und nicht nur zufaellig
+    # mitinstalliert.
+    "email-validator>=2.2",
+    # KI-Anbindung: FibuKlar als MCP-Server fuer die KI des Nutzers
+    # (mcp_server.py, docs/KI_MCP.md). Kein Modell, kein Anbieter-Schluessel.
+    "mcp>=1.30,<2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "pytest-asyncio>=0.24",
+    "httpx>=0.28",
+    # Property-Based-Tests fuer die Buchungslogik — Rundungsdrift bei
+    # Splitbuchungen findet man nicht mit handgeschriebenen Beispielen
+    "hypothesis>=6.122",
+    "ruff>=0.8",
+    "mypy>=1.13",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "SIM"]
+# Deutsche Fachbegriffe als Bezeichner sind hier Absicht, keine Namensverletzung
+ignore = ["N815", "N806"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]

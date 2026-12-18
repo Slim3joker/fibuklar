@@ -1,0 +1,39 @@
+# Abschlussbuchungen ohne Zahlungsfluss (S6.13) — jahresbezogene Konfiguration.
+#
+# ALLE Werte sind UNVERIFIZIERT. Betraege, Konten, Gegenkonto und Formularzeile
+# stammen aus der Projektspezifikation und dem allgemeinen Kenntnisstand, sind
+# aber NICHT gegen DATEV und die amtliche Anleitung zur Anlage EUeR geprueft.
+# Sie werden dem Nutzer beim Buchen als ungeprueft gekennzeichnet.
+#
+# ZU PRUEFEN, bevor jemand sich auf die Zahlen verlaesst:
+#   - Der Betrag 6 EUR/Tag und der Hoechstbetrag 1.260 EUR/Jahr gelten ab dem
+#     Veranlagungszeitraum 2023 (Jahressteuergesetz 2022). Fuer aeltere Jahre
+#     galten 5 EUR/Tag und 600 EUR — dann eine eigene Zeile mit gueltig_bis
+#     anlegen, die alte NICHT ueberschreiben.
+#   - Aufwandskonto 4287 (Tagespauschale) bzw. 4288 (Arbeitszimmer, abziehbarer
+#     Anteil): gegen den DATEV-Kontenplan der Kanzlei pruefen.
+#   - Gegenkonto 1371 "Verrechnungskonto Gewinnermittlung § 4 Abs. 3 EStG,
+#     nicht ergebniswirksam": in der EUeR die uebliche Gegenseite fuer eine
+#     Ausgabe ohne Zahlungsfluss. Ob die Kanzlei stattdessen ueber ein
+#     Privatkonto (1890) bucht, ist ausdruecklich mit der Steuerberatung zu
+#     klaeren — das Gegenkonto beruehrt den Gewinn nicht, wohl aber, wie die
+#     Buchung im Kontennachweis erscheint.
+#   - Die EUeR-Zeile haengt am Formularjahrgang: Arbeitszimmer 65 und
+#     Homeoffice 66 im Vordruck 2025, 66 und 67 im Vordruck 2026 (neue Zeile 27).
+#     Deshalb je Pauschale eine Zeile bis 31.12.2025 und eine ab 01.01.2026 —
+#     Betraege und Konten sind dieselben. Die Nummern sind gegen die
+#     amtlichen Vordrucke geprueft (eur_2025.csv, eur_2026.csv).
+#
+# So korrigierst du: Zeile aendern, dann
+#     python app/seed/lade_abschluss.py
+#
+# Zeilenart:
+#   PAUSCHALE;art;bezeichnung;gueltig_ab;gueltig_bis;betrag_pro_tag;hoechstbetrag;aufwandskonto;gegenkonto;eur_zeile;paragraph;rechtsgrundlage;fundstelle;erlaeuterung
+#
+#   betrag_pro_tag leer  = fester Jahresbetrag (hoechstbetrag), kein Tagesbezug
+#   hoechstbetrag  leer  = kein Deckel (kommt hier nicht vor)
+
+PAUSCHALE;HOMEOFFICE_TAGESPAUSCHALE;Tagespauschale für die Tätigkeit in der häuslichen Wohnung;2023-01-01;2025-12-31;6.00;1260.00;4287;1371;66;§ 4 Abs. 5 S. 1 Nr. 6c EStG;§ 4 Abs. 5 S. 1 Nr. 6c EStG in der ab VZ 2023 geltenden Fassung;abschluss_pauschale.csv, ZU PRÜFEN;6 EUR je Kalendertag ausschließlich häuslicher Tätigkeit, höchstens 1.260 EUR im Jahr. Schließt sich mit der Arbeitszimmer-Pauschale für denselben Zeitraum gegenseitig aus.
+PAUSCHALE;HOMEOFFICE_TAGESPAUSCHALE;Tagespauschale für die Tätigkeit in der häuslichen Wohnung;2026-01-01;;6.00;1260.00;4287;1371;67;§ 4 Abs. 5 S. 1 Nr. 6c EStG;§ 4 Abs. 5 S. 1 Nr. 6c EStG in der ab VZ 2023 geltenden Fassung;abschluss_pauschale.csv, ZU PRÜFEN;6 EUR je Kalendertag ausschließlich häuslicher Tätigkeit, höchstens 1.260 EUR im Jahr. Schließt sich mit der Arbeitszimmer-Pauschale für denselben Zeitraum gegenseitig aus.
+PAUSCHALE;ARBEITSZIMMER_JAHRESPAUSCHALE;Häusliches Arbeitszimmer — Jahrespauschale;2023-01-01;2025-12-31;;1260.00;4288;1371;65;§ 4 Abs. 5 S. 1 Nr. 6b EStG;§ 4 Abs. 5 S. 1 Nr. 6b EStG in der ab VZ 2023 geltenden Fassung;abschluss_pauschale.csv, ZU PRÜFEN;Jahrespauschale 1.260 EUR statt der tatsächlichen Aufwendungen, nur wenn das Arbeitszimmer den Mittelpunkt der gesamten betrieblichen und beruflichen Betätigung bildet. Schließt sich mit der Homeoffice-Tagespauschale aus.
+PAUSCHALE;ARBEITSZIMMER_JAHRESPAUSCHALE;Häusliches Arbeitszimmer — Jahrespauschale;2026-01-01;;;1260.00;4288;1371;66;§ 4 Abs. 5 S. 1 Nr. 6b EStG;§ 4 Abs. 5 S. 1 Nr. 6b EStG in der ab VZ 2023 geltenden Fassung;abschluss_pauschale.csv, ZU PRÜFEN;Jahrespauschale 1.260 EUR statt der tatsächlichen Aufwendungen, nur wenn das Arbeitszimmer den Mittelpunkt der gesamten betrieblichen und beruflichen Betätigung bildet. Schließt sich mit der Homeoffice-Tagespauschale aus.

@@ -1,0 +1,111 @@
+# AUSZUFUELLEN IN DER KANZLEI — Vorlage fuer die noch fehlenden Steuerschluessel
+#
+# Die Tatbestaende und Rechtsgrundlagen unten stehen fest (Gesetzestext).
+# Was fehlt, sind die DATEV-Buchungsschluesselnummern, die SKR03-Konten und
+# die UStVA-Kennziffern. Die sind bewusst LEER — sie zu raten waere genau der
+# Fehler, den der Spec-Review in der urspruenglichen Tabelle gefunden hat
+# (7-%-Umsatzsteuer war dort auf das 19-%-Konto gemappt).
+#
+# Vorgehen: In DATEV das Buchungsschluesselverzeichnis zum SKR03 oeffnen,
+# Spalten schluessel / konto_steuer / konto_gegen / ustva_kz_* fuellen,
+# dann verifiziert auf true setzen. Erst dann schlaegt die App den Schluessel
+# automatisch vor — bis dahin warnt sie beim Buchen.
+#
+# ============================================================================
+# STAND 22.09.2026 — ZWEI GRUPPEN IN DIESER DATEI
+# ============================================================================
+#
+# GRUPPE A: Zeilen MIT Schluessel (FK-…). Sie werden geladen, sind buchbar,
+#   stehen aber alle auf verifiziert = false. Ohne sie funktionierte § 13b
+#   ueberhaupt nicht — und § 13b ist fuer die Zielgruppe kein Randfall,
+#   sondern jede Rechnung von Google, Meta, AWS, Adobe oder Figma.
+#
+# GRUPPE B: Zeilen OHNE Schluessel. Unveraendert Vorlage, werden vom Lader
+#   uebersprungen und gezaehlt. Es sind die Tatbestaende, die eine
+#   EUeR-Zielgruppe selten trifft (Bau, Schrott, Mobilfunk, Energie,
+#   Emissionszertifikate).
+#
+# ----------------------------------------------------------------------------
+# WARUM DIE SCHLUESSEL "FK-…" HEISSEN UND NICHT 91, 92, 94, 95
+# ----------------------------------------------------------------------------
+# Die geprueften DATEV-Schluesselverzeichnisse fuehren fuer § 13b keine
+# Nummern, die dieses Projekt belegen koennte; EUR_MVP0.md vermerkt zu 92 und
+# 95 ausdruecklich „die geprueften Schluesselverzeichnisse fuehren diese
+# Nummern nicht". Eine Nummer hinzuschreiben, die wie ein DATEV-BU-Schluessel
+# aussieht, ohne einer zu sein, waere die gefaehrlichere Loesung: Sie sieht
+# richtig aus. Das Praefix FK- (FibuKlar) macht auf einen Blick sichtbar, dass
+# es ein hauseigener Platzhalter ist. Beim Pruefen in der Kanzlei wird er
+# gegen die echte Nummer getauscht — der Schluessel ist Text, das geht.
+#
+# ----------------------------------------------------------------------------
+# ZU PRUEFEN, bevor eine dieser Zeilen auf verifiziert = true geht
+# ----------------------------------------------------------------------------
+#   1. Die BU-Schluesselnummern (siehe oben). Danach hier UND in allen bereits
+#      gebuchten Belegen austauschen — der Schluessel steht an der Buchungs-
+#      position und ist unveraenderbar. In der Praxis heisst das: erst
+#      pruefen, dann buchen.
+#   2. Die KONTEN 1785 und 1787 tragen im SKR03-Seed die IDENTISCHE
+#      Bezeichnung „Umsatzsteuer nach § 13b UStG" — welches davon der 19-%- und
+#      welches der 7-%-Fall ist, geht aus der Quelle nicht hervor. Unten ist
+#      1787 dem Regelsatz und 1785 dem ermaessigten Satz zugeordnet. Das ist
+#      eine ANNAHME. Dasselbe bei 1577 (19 %) gegen 1578 (ohne Satzangabe).
+#   3. Die KENNZIFFERN sind am 06.12.2026 gegen den amtlichen Vordruck USt 1 A 2026
+#      gelesen und in `quelle` belegt (Paket a1b). Offen bleiben die KONTEN.
+#   4. Der KLEINUNTERNEHMER-Fall (Stand 06.12.2026, Paket a1b): Laut amtlicher
+#      Anleitung USt 1 E gehoeren EU-Leistungen in Zeile 30 (Kz 46/47) und
+#      Drittland-/uebrige Leistungen in Zeile 32 (Kz 84/85). Deshalb gibt es je
+#      Satz zwei Kleinunternehmer-Schluessel: FK-RC-KU-EU-* (46/47) und
+#      FK-RC-KU-* (84/85). Die Gegenkonten 1785/1787 sind weiter ungeprueft
+#      (docs/STEUERBERATER_PRUEFLISTE.md).
+#
+# ACHTUNG bei Nr. 4 (Bauleistungen) und Nr. 8 (Gebaeudereinigung):
+# Die Steuerschuldnerschaft geht nur dann auf den Leistungsempfaenger ueber,
+# wenn dieser SELBST solche Leistungen nachhaltig erbringt
+# (§ 13b Abs. 5 S. 2 bzw. S. 5 UStG). Das ist keine Eigenschaft der Rechnung,
+# sondern des Empfaengers — die App muss das am Mandanten hinterlegen und darf
+# den Schluessel nicht allein aus dem Beleg ableiten.
+#
+# Spalten: ustva_kz_vorsteuer ist die Vorsteuer AUS DERSELBEN Leistung
+# (Kz 67 bei § 13b, Kz 61 beim ig. Erwerb). Sie bleibt leer, wo kein
+# Vorsteuerabzug besteht. ustva_richtung sagt, auf welcher Seite die
+# Bemessungsgrundlage positiv zaehlt — H fuer Ausgangsumsaetze, S fuer die
+# Eingangsseite; leer heisst „aus der Steuerart ableiten".
+#
+schluessel,bezeichnung,art,steuersatz,konto_steuer,konto_gegen,vorsteuerabzug,ustva_kz_bemessung,ustva_kz_steuer,ustva_kz_vorsteuer,ustva_richtung,rechtsgrundlage,gueltig_ab,verifiziert,quelle
+#
+# --- GRUPPE A: Eingangsseite § 13b, mit Vorsteuerabzug ----------------------
+FK-RC-EU-19,Sonstige Leistung eines EU-Unternehmers 19 % (Empfaenger schuldet die Steuer),REVERSE_CHARGE,19.00,1577,1787,true,46,47,67,S,§ 13b Abs. 1 i.V.m. § 3a Abs. 2 UStG,2020-01-01,false,"UStVA-Vordruck 2026 (BMF 29.12.2025) Zeile 30 Kz 46/47: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf, Zeile 41 Kz 67: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf; https://www.gesetze-im-internet.de/ustg_1980/__13b.html (§ 13b Abs. 1), https://www.gesetze-im-internet.de/ustg_1980/__15.html (§ 15 Abs. 1 S. 1 Nr. 4); Konten: DATEV Art.-Nr. 11174 Konto 1577 = 19 %. Gegenkonto 1787 nicht belegt: DATEV-Liste fuehrt 1785 und 1787 mit gleicher Bezeichnung"
+FK-RC-EU-7,Sonstige Leistung eines EU-Unternehmers 7 % (Empfaenger schuldet die Steuer),REVERSE_CHARGE,7.00,1578,1785,true,46,47,67,S,§ 13b Abs. 1 i.V.m. § 3a Abs. 2 UStG,2020-01-01,false,"UStVA-Vordruck 2026 (BMF 29.12.2025) Zeile 30 Kz 46/47: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf, Zeile 41 Kz 67: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf; https://www.gesetze-im-internet.de/ustg_1980/__13b.html (§ 13b Abs. 1); Konten 1578/1785 nicht belegt: in Konten: DATEV Art.-Nr. 11174 ohne Satzangabe, 7-%-Zuordnung offen"
+FK-RC-AUSL-19,Werklieferung/sonstige Leistung eines im Ausland ansaessigen Unternehmers 19 %,REVERSE_CHARGE,19.00,1577,1787,true,84,85,67,S,§ 13b Abs. 2 Nr. 1 UStG,2020-01-01,false,"UStVA-Vordruck 2026 (BMF 29.12.2025) Zeile 32 Kz 84/85: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf, Zeile 41 Kz 67: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf; https://www.gesetze-im-internet.de/ustg_1980/__13b.html (§ 13b Abs. 2 Nr. 1), https://www.gesetze-im-internet.de/ustg_1980/__15.html (§ 15 Abs. 1 S. 1 Nr. 4); Konten: DATEV Art.-Nr. 11174 Konto 1577 = 19 %. Gegenkonto 1787 nicht belegt: gleiche Bezeichnung wie 1785"
+#
+# --- GRUPPE A: Eingangsseite § 13b, OHNE Vorsteuerabzug (§ 19 UStG) ---------
+# Kein konto_steuer: Die Steuer ist hier kein Vorsteueranspruch, sondern
+# Aufwand. steuerlogik bucht sie deshalb auf dasselbe Konto wie die Leistung.
+FK-RC-KU-19,Reverse Charge OHNE Vorsteuerabzug 19 % (Kleinunternehmer § 19 UStG),REVERSE_CHARGE,19.00,,1787,false,84,85,,S,§ 13b Abs. 5 i.V.m. § 19 Abs. 1 S. 4 UStG,2020-01-01,false,"UStVA-Vordruck 2026 (BMF 29.12.2025) Zeile 32 Kz 84/85: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf, Anleitung zu Zeilen 30 bis 32 ('Steuerbetraege, die Sie als Kleinunternehmer nach § 13b Absatz 5 UStG schulden'): EU-Leistungen gehoeren in Zeile 30 (Kz 46/47), nicht 84/85 - Zeile deckt nur Drittland ab. Rechtsgrundlage '§ 19 Abs. 1 S. 4' nicht belegt: aktueller § 19 Abs. 1 hat nur zwei Saetze (https://www.gesetze-im-internet.de/ustg_1980/__19.html). Gegenkonto 1787 nicht belegt"
+FK-RC-KU-7,Reverse Charge OHNE Vorsteuerabzug 7 % (Kleinunternehmer § 19 UStG),REVERSE_CHARGE,7.00,,1785,false,84,85,,S,§ 13b Abs. 5 i.V.m. § 19 Abs. 1 S. 4 UStG,2020-01-01,false,"UStVA-Vordruck 2026 (BMF 29.12.2025) Zeile 32 Kz 84/85: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf, Anleitung zu Zeilen 30 bis 32: EU-Leistungen gehoeren in Zeile 30 (Kz 46/47). Rechtsgrundlage '§ 19 Abs. 1 S. 4' nicht belegt (https://www.gesetze-im-internet.de/ustg_1980/__19.html). Konto 1785 nicht belegt: ohne Satzangabe"
+FK-RC-KU-EU-19,Reverse Charge OHNE Vorsteuerabzug 19 % aus EU-Leistung (Kleinunternehmer § 19 UStG),REVERSE_CHARGE,19.00,,1787,false,46,47,,S,§ 13b Abs. 1 i.V.m. § 3a Abs. 2 UStG (Kleinunternehmer als Leistungsempfaenger),2020-01-01,false,"UStVA-Vordruck 2026 (BMF 29.12.2025) Zeile 30 Kz 46/47 (Sonstige Leistungen nach § 3a Abs. 2 UStG eines im uebrigen Gemeinschaftsgebiet ansaessigen Unternehmers): https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf, Anleitung USt 1 E zu Zeile 30; https://www.gesetze-im-internet.de/ustg_1980/__13b.html (§ 13b Abs. 1). Hakan 06.12.2026: Kleinunternehmer-Schluessel getrennt nach EU (Zeile 30) und Drittland (Zeile 32, FK-RC-KU-19). Gegenkonto 1787 nicht belegt: DATEV-Liste fuehrt 1785 und 1787 mit gleicher Bezeichnung (siehe docs/STEUERBERATER_PRUEFLISTE.md)"
+FK-RC-KU-EU-7,Reverse Charge OHNE Vorsteuerabzug 7 % aus EU-Leistung (Kleinunternehmer § 19 UStG),REVERSE_CHARGE,7.00,,1785,false,46,47,,S,§ 13b Abs. 1 i.V.m. § 3a Abs. 2 UStG (Kleinunternehmer als Leistungsempfaenger),2020-01-01,false,"UStVA-Vordruck 2026 (BMF 29.12.2025) Zeile 30 Kz 46/47 (Sonstige Leistungen nach § 3a Abs. 2 UStG eines im uebrigen Gemeinschaftsgebiet ansaessigen Unternehmers): https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf, Anleitung USt 1 E zu Zeile 30; https://www.gesetze-im-internet.de/ustg_1980/__13b.html (§ 13b Abs. 1). Hakan 06.12.2026: Kleinunternehmer-Schluessel getrennt nach EU (Zeile 30) und Drittland (Zeile 32, FK-RC-KU-7). Gegenkonto 1785 nicht belegt: DATEV-Liste fuehrt 1785 und 1787 mit gleicher Bezeichnung (siehe docs/STEUERBERATER_PRUEFLISTE.md)"
+#
+# --- GRUPPE A: Innergemeinschaftlicher Erwerb ------------------------------
+# Kein ustva_kz_steuer: Der Vordruck nimmt zu Kz 89/93 die Bemessungsgrundlage
+# entgegen und rechnet die Steuer selbst. Kz 61 ist die Vorsteuer daraus.
+FK-IGE-19,Innergemeinschaftlicher Erwerb 19 %,IG_ERWERB,19.00,1574,1774,true,89,,61,S,§ 1a i.V.m. § 15 Abs. 1 S. 1 Nr. 3 UStG,2020-01-01,false,"UStVA-Vordruck 2026 (BMF 29.12.2025) Zeile 25 Kz 89 (kein Steuerfeld), Zeile 39 Kz 61: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf; https://www.gesetze-im-internet.de/ustg_1980/__1a.html (§ 1a), https://www.gesetze-im-internet.de/ustg_1980/__15.html (§ 15 Abs. 1 S. 1 Nr. 3); Konten: DATEV Art.-Nr. 11174 Konten 1574/1774 je 'aus innergemeinschaftlichem Erwerb 19 %'. Belegt 06.12.2026"
+FK-IGE-7,Innergemeinschaftlicher Erwerb 7 %,IG_ERWERB,7.00,1572,1772,true,93,,61,S,§ 1a i.V.m. § 15 Abs. 1 S. 1 Nr. 3 UStG,2020-01-01,false,EUR_MVP0.md S6.2 — ZU PRUEFEN
+#
+# --- GRUPPE A: Ausgangsseite (richtung H!) ---------------------------------
+# Beim Leistenden entsteht hier KEINE Steuer — sie schuldet der Empfaenger.
+# Deshalb Satz 0,00 und nur eine Bemessungsgrundlage.
+FK-AUS-13B,Ausgangsumsatz mit Steuerschuldnerschaft des Leistungsempfaengers,REVERSE_CHARGE,0.00,,,true,60,,,H,§ 13b Abs. 5 UStG (Ausgangsseite),2020-01-01,false,"UStVA-Vordruck 2026 (BMF 29.12.2025) Zeile 34 Kz 60: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf; https://www.gesetze-im-internet.de/ustg_1980/__13b.html (§ 13b Abs. 5). Belegt 06.12.2026"
+FK-EU-SL,Nicht steuerbare sonstige Leistung an einen EU-Unternehmer,STEUERFREI,0.00,,,true,21,,,H,§ 3a Abs. 2 UStG i.V.m. § 18b S. 1 Nr. 2 UStG,2020-01-01,false,"UStVA-Vordruck 2026 (BMF 29.12.2025) Zeile 35 Kz 21: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf; https://www.gesetze-im-internet.de/ustg_1980/__18b.html (§ 18b S. 1 Nr. 2), https://www.gesetze-im-internet.de/ustg_1980/__3a.html (§ 3a Abs. 2). Belegt 06.12.2026"
+FK-IG-LIEF,Steuerfreie innergemeinschaftliche Lieferung,STEUERFREI,0.00,,,true,41,,,H,§ 4 Nr. 1b i.V.m. § 6a UStG,2020-01-01,false,"UStVA-Vordruck 2026 (BMF 29.12.2025) Zeile 19 Kz 41: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf ('§ 4 Nummer 1 Buchstabe b UStG'): https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf; https://www.gesetze-im-internet.de/ustg_1980/__6a.html (§ 6a). Belegt 06.12.2026"
+#
+# --- GRUPPE B: ohne Schluesselnummer (werden uebersprungen) ----------------
+# Kennziffern und Fundstelle sind am 06.12.2026 aus dem Vordruck eingetragen.
+# Schluesselnummer, Konten und Gegenkonto fehlen weiter.
+,Bauleistung 19 % — Empfaenger erbringt selbst Bauleistungen,REVERSE_CHARGE,19.00,,,true,84,85,67,S,§ 13b Abs. 2 Nr. 4 i.V.m. Abs. 5 S. 2 UStG,2020-01-01,false,"UStVA-Vordruck 2026 (BMF 29.12.2025) Zeile 32 Kz 84/85 (Andere Leistungen, § 13b Abs. 2 Nr. 1, 2, 4 bis 12 UStG), Vorsteuer Zeile 41 Kz 67: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf; Anleitung USt 1 E zu Zeilen 30 bis 32 bzw. 22. Vorschlag: Schluesselnummer, Konten und Gegenkonto noch nicht vergeben (nicht belegt)"
+,Gebaeudereinigung 19 % — Empfaenger erbringt selbst Reinigungsleistungen,REVERSE_CHARGE,19.00,,,true,84,85,67,S,§ 13b Abs. 2 Nr. 8 i.V.m. Abs. 5 S. 5 UStG,2020-01-01,false,"UStVA-Vordruck 2026 (BMF 29.12.2025) Zeile 32 Kz 84/85 (Andere Leistungen, § 13b Abs. 2 Nr. 1, 2, 4 bis 12 UStG), Vorsteuer Zeile 41 Kz 67: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf; Anleitung USt 1 E zu Zeilen 30 bis 32 bzw. 22. Vorschlag: Schluesselnummer, Konten und Gegenkonto noch nicht vergeben (nicht belegt)"
+,Lieferung von Schrott und Altmetall 19 %,REVERSE_CHARGE,19.00,,,true,84,85,67,S,§ 13b Abs. 2 Nr. 7 UStG i.V.m. Anlage 3,2020-01-01,false,"UStVA-Vordruck 2026 (BMF 29.12.2025) Zeile 32 Kz 84/85 (Andere Leistungen, § 13b Abs. 2 Nr. 1, 2, 4 bis 12 UStG), Vorsteuer Zeile 41 Kz 67: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf; Anleitung USt 1 E zu Zeilen 30 bis 32 bzw. 22. Vorschlag: Schluesselnummer, Konten und Gegenkonto noch nicht vergeben (nicht belegt)"
+,Mobilfunkgeraete/Tablets/Spielekonsolen/Schaltkreise ab 5.000 EUR 19 %,REVERSE_CHARGE,19.00,,,true,84,85,67,S,§ 13b Abs. 2 Nr. 10 UStG,2020-01-01,false,"UStVA-Vordruck 2026 (BMF 29.12.2025) Zeile 32 Kz 84/85 (Andere Leistungen, § 13b Abs. 2 Nr. 1, 2, 4 bis 12 UStG), Vorsteuer Zeile 41 Kz 67: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf; Anleitung USt 1 E zu Zeilen 30 bis 32 bzw. 22. Vorschlag: Schluesselnummer, Konten und Gegenkonto noch nicht vergeben (nicht belegt)"
+,Lieferung von Gas oder Elektrizitaet 19 %,REVERSE_CHARGE,19.00,,,true,84,85,67,S,§ 13b Abs. 2 Nr. 5 UStG,2020-01-01,false,"UStVA-Vordruck 2026 (BMF 29.12.2025) Zeile 32 Kz 84/85 (Andere Leistungen, § 13b Abs. 2 Nr. 1, 2, 4 bis 12 UStG), Vorsteuer Zeile 41 Kz 67: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf; Anleitung USt 1 E zu Zeilen 30 bis 32 bzw. 22. Vorschlag: Schluesselnummer, Konten und Gegenkonto noch nicht vergeben (nicht belegt)"
+,Uebertragung von Emissionszertifikaten 19 %,REVERSE_CHARGE,19.00,,,true,84,85,67,S,§ 13b Abs. 2 Nr. 6 UStG,2020-01-01,false,"UStVA-Vordruck 2026 (BMF 29.12.2025) Zeile 32 Kz 84/85 (Andere Leistungen, § 13b Abs. 2 Nr. 1, 2, 4 bis 12 UStG), Vorsteuer Zeile 41 Kz 67: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf; Anleitung USt 1 E zu Zeilen 30 bis 32 bzw. 22. Vorschlag: Schluesselnummer, Konten und Gegenkonto noch nicht vergeben (nicht belegt)"
+,Steuerfreie Ausfuhrlieferung ins Drittland,STEUERFREI,0.00,,,true,43,,,H,§ 4 Nr. 1a i.V.m. § 6 UStG,2020-01-01,false,"UStVA-Vordruck 2026 (BMF 29.12.2025) Zeile 22 Kz 43 (Weitere steuerfreie Umsaetze mit Vorsteuerabzug, z. B. Ausfuhrlieferungen): https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf; Anleitung USt 1 E zu Zeilen 30 bis 32 bzw. 22. Vorschlag: Schluesselnummer, Konten und Gegenkonto noch nicht vergeben (nicht belegt)"

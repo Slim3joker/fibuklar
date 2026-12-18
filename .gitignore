@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.local
+# Sicherungen und Varianten der .env (z. B. .env.server.bak) tragen echte Zugangsdaten.
+.env.*
+!.env.example
+node_modules/
+.next/
+out/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+*.log
+.DS_Store
+Thumbs.db

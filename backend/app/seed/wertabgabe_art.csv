@@ -1,0 +1,51 @@
+# Unentgeltliche Wertabgaben (S6.11) — welche Entnahmeart wie gebucht wird.
+#
+# ALLE Werte sind UNVERIFIZIERT. Erloeskonten, Steuerschluessel und
+# Formularzeilen stammen aus dem SKR03-Seed und der Projektspezifikation, sind
+# aber NICHT gegen den DATEV-Kontenplan der Kanzlei und die amtliche Anleitung
+# zur Anlage EUeR geprueft. Sie werden dem Nutzer in der Maske und auf dem
+# Eigenbeleg als ungeprueft gekennzeichnet.
+#
+# ZU PRUEFEN, bevor jemand sich darauf verlaesst:
+#   - Die Erloeskonten 8905/8906/8910/8915/8918/8919/8920/8921/8922/8925/8932
+#     stehen so im SKR03-Seed (DATEV Art.-Nr. 11174). Ob die Kanzlei in ihrem
+#     Kontenplan andere Konten fuehrt — insbesondere fuer die Nutzungsanteile
+#     Telefon und Fahrzeug —, ist gegen DATEV abzugleichen.
+#   - Das Privatkonto 1880 "Unentgeltliche Wertabgaben" als Gegenseite: Ob die
+#     Kanzlei stattdessen ueber 1800 (Privatentnahmen allgemein) bucht, ist mit
+#     der Steuerberatung zu klaeren. Die Wahl beruehrt den Gewinn nicht, wohl
+#     aber, wie der Vorgang im Kontennachweis erscheint.
+#   - Die Zeilen 20 und 21 der Anlage EUeR sind wie ALLE Zeilennummern in
+#     eur_2025.csv nicht gegen das amtliche Formular geprueft. Der Lader
+#     prueft nur die Widerspruchsfreiheit zu eur_2025.csv, nicht die
+#     Richtigkeit gegenueber dem Formular.
+#   - Ob eine Entnahme im Einzelfall umsatzsteuerbar ist, haengt am
+#     Vorsteuerabzug bei der Anschaffung (§ 3 Abs. 1b S. 2, Abs. 9a Nr. 1
+#     UStG). Deshalb gibt es zu den meisten Gruppen eine Variante OHNE USt.
+#     Die Entscheidung trifft der Nutzer, nicht die App.
+#   - Die 1-%-Regelung wird hier NICHT gerechnet (S6.11 laesst die Automatik
+#     nach MVP1 rutschen). Wer sie anwendet, ermittelt den Wert selbst und
+#     traegt ihn als Bemessungsgrundlage ein.
+#
+# So korrigierst du: Zeile aendern, dann
+#     python app/seed/lade_wertabgabe.py
+#
+# Zeilenart:
+#   ART;art;bezeichnung;gruppe;gueltig_ab;gueltig_bis;ertragskonto;privatkonto;steuerschluessel;eur_zeile;paragraph;rechtsgrundlage;fundstelle;erlaeuterung;reihenfolge
+#
+#   Gebucht wird IMMER: Privatkonto an Erloeskonto, brutto, mit dem
+#   Steuerschluessel auf der Habenseite. Die Steuer entsteht also am
+#   Erloeskonto, nicht am Privatkonto — sonst tauchte die Entnahme in der
+#   Umsatzsteuer-Voranmeldung nicht auf.
+
+ART;KFZ_NUTZUNG_19;Private Kfz-Nutzung (19 % USt);KFZ;2020-01-01;;8921;1880;3;20;§ 3 Abs. 9a Nr. 1 UStG, § 6 Abs. 1 Nr. 4 EStG;§ 3 Abs. 9a Nr. 1 UStG (Verwendung eines dem Unternehmen zugeordneten Gegenstands fuer Zwecke ausserhalb des Unternehmens), § 6 Abs. 1 Nr. 4 EStG (Bewertung der Entnahme);wertabgabe_art.csv, ZU PRÜFEN;Der Nutzungswert des Firmenwagens für private Fahrten. Den Wert selbst ermitteln — entweder nach der 1-%-Regelung oder aus dem Fahrtenbuch — die App rechnet ihn in MVP0 nicht aus. Üblicherweise monatlich anzusetzen.;10
+ART;KFZ_NUTZUNG_OHNE_UST;Private Kfz-Nutzung (ohne USt);KFZ;2020-01-01;;8924;1880;0;20;§ 6 Abs. 1 Nr. 4 EStG;§ 6 Abs. 1 Nr. 4 EStG. Ohne Umsatzsteuer, wenn beim Erwerb kein Vorsteuerabzug bestand (§ 3 Abs. 9a Nr. 1 UStG) oder der Unternehmer Kleinunternehmer ist (§ 19 UStG).;wertabgabe_art.csv, ZU PRÜFEN;Für den Fall ohne Umsatzsteuer — etwa beim Kleinunternehmer oder wenn beim Kauf des Fahrzeugs kein Vorsteuerabzug möglich war.;20
+ART;TELEFON_NUTZUNG_19;Private Telefon- und Internetnutzung (19 % USt);TELEFON;2020-01-01;;8922;1880;3;21;§ 3 Abs. 9a Nr. 1 UStG;§ 3 Abs. 9a Nr. 1 UStG, Bewertung nach § 10 Abs. 4 S. 1 Nr. 2 UStG mit den entstandenen Ausgaben;wertabgabe_art.csv, ZU PRÜFEN;Der private Anteil an einem betrieblichen Telefon- oder Internetanschluss. Der Anteil ist zu schätzen und die Schätzung festzuhalten — das Feld „Wie ermittelt" auf dem Eigenbeleg ist dafür da.;30
+ART;TELEFON_NUTZUNG_OHNE_UST;Private Telefon- und Internetnutzung (ohne USt);TELEFON;2020-01-01;;8918;1880;0;21;§ 4 Abs. 1 S. 2 EStG;§ 4 Abs. 1 S. 2 EStG. Ohne Umsatzsteuer beim Kleinunternehmer (§ 19 UStG) oder wenn kein Vorsteuerabzug bestand.;wertabgabe_art.csv, ZU PRÜFEN;Wie oben, aber ohne Umsatzsteuer.;40
+ART;WARENENTNAHME_19;Entnahme von Waren (19 % USt);WARE;2020-01-01;;8910;1880;3;21;§ 3 Abs. 1b S. 1 Nr. 1 UStG;§ 3 Abs. 1b S. 1 Nr. 1 UStG (Entnahme eines Gegenstands fuer Zwecke ausserhalb des Unternehmens), Bewertung nach § 10 Abs. 4 S. 1 Nr. 1 UStG (Einkaufspreis zum Zeitpunkt des Umsatzes);wertabgabe_art.csv, ZU PRÜFEN;Waren aus dem eigenen Betrieb für private Zwecke. Bemessungsgrundlage ist der Einkaufspreis im Zeitpunkt der Entnahme, nicht der Verkaufspreis.;50
+ART;WARENENTNAHME_7;Entnahme von Waren (7 % USt);WARE;2020-01-01;;8915;1880;2;21;§ 3 Abs. 1b S. 1 Nr. 1 i.V.m. § 12 Abs. 2 UStG;§ 3 Abs. 1b S. 1 Nr. 1 UStG mit dem ermaessigten Steuersatz nach § 12 Abs. 2 UStG;wertabgabe_art.csv, ZU PRÜFEN;Für Waren, die dem ermäßigten Steuersatz unterliegen — etwa Lebensmittel.;60
+ART;WARENENTNAHME_OHNE_UST;Entnahme von Waren (ohne USt);WARE;2020-01-01;;8919;1880;0;21;§ 4 Abs. 1 S. 2 EStG;§ 4 Abs. 1 S. 2 EStG. Ohne Umsatzsteuer nach § 3 Abs. 1b S. 2 UStG, wenn der Gegenstand nicht zum Vorsteuerabzug berechtigt hat, oder beim Kleinunternehmer.;wertabgabe_art.csv, ZU PRÜFEN;Wenn der Gegenstand beim Einkauf nicht zum Vorsteuerabzug berechtigt hat — dann bleibt die Entnahme umsatzsteuerlich außen vor, ertragsteuerlich aber nicht.;70
+ART;LEISTUNGSENTNAHME_19;Unentgeltliche sonstige Leistung (19 % USt);LEISTUNG;2020-01-01;;8925;1880;3;21;§ 3 Abs. 9a Nr. 2 UStG;§ 3 Abs. 9a Nr. 2 UStG (unentgeltliche Erbringung einer sonstigen Leistung), Bewertung nach § 10 Abs. 4 S. 1 Nr. 3 UStG mit den entstandenen Ausgaben;wertabgabe_art.csv, ZU PRÜFEN;Eine Dienstleistung des Betriebs für private Zwecke oder für Dritte ohne Gegenleistung. Bemessungsgrundlage sind die entstandenen Ausgaben, nicht der übliche Preis.;80
+ART;LEISTUNGSENTNAHME_7;Unentgeltliche sonstige Leistung (7 % USt);LEISTUNG;2020-01-01;;8932;1880;2;21;§ 3 Abs. 9a Nr. 2 i.V.m. § 12 Abs. 2 UStG;§ 3 Abs. 9a Nr. 2 UStG mit dem ermaessigten Steuersatz nach § 12 Abs. 2 UStG;wertabgabe_art.csv, ZU PRÜFEN;Wie oben, für Leistungen zum ermäßigten Steuersatz.;90
+ART;GEGENSTANDSNUTZUNG_19;Private Nutzung anderer Gegenstände (19 % USt);NUTZUNG;2020-01-01;;8920;1880;3;21;§ 3 Abs. 9a Nr. 1 UStG;§ 3 Abs. 9a Nr. 1 UStG. Fuer Gegenstaende ausser Fahrzeug und Telefon — diese haben eigene Konten und eigene Formularzeilen.;wertabgabe_art.csv, ZU PRÜFEN;Für alles, was weder Fahrzeug noch Telefon ist: Werkzeug, Maschine, Rechner. Fahrzeug und Telefon haben eigene Arten, weil sie in andere Konten und im Fall des Fahrzeugs in eine andere Formularzeile gehören.;100
+ART;GEGENSTANDSNUTZUNG_OHNE_UST;Private Nutzung anderer Gegenstände (ohne USt);NUTZUNG;2020-01-01;;8906;1880;0;21;§ 4 Abs. 1 S. 2 EStG;§ 4 Abs. 1 S. 2 EStG. Ohne Umsatzsteuer, wenn kein Vorsteuerabzug bestand oder beim Kleinunternehmer.;wertabgabe_art.csv, ZU PRÜFEN;Wie oben, ohne Umsatzsteuer.;110

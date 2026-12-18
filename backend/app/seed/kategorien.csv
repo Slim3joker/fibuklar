@@ -1,0 +1,71 @@
+# Kategorien in Alltagssprache — ALLE ZUORDNUNGEN SIND UNGEPRUEFT.
+#
+# Was hier steht: eine Uebersetzung von "Buerobedarf" nach 4930. Wer zum ersten
+# Mal bucht, weiss nicht, was ein Sollkonto ist — er weiss, dass er Papier
+# gekauft hat.
+#
+# WOHER DIE ZUORDNUNGEN STAMMEN: aus der Bezeichnung des SKR03-Kontos selbst,
+# wie sie in skr03_konten.csv steht. Nicht aus dem Gedaechtnis. Trotzdem ist
+# jede Zeile eine ENTSCHEIDUNG und keine belegte Tatsache: Ob Fortbildungskosten
+# auf 4945 gehoeren, ist eine fachliche Aussage. Deshalb steht ueberall
+# verifiziert=false, und die Oberflaeche kennzeichnet das.
+#
+# Erschwerend: Mehrere SKR03-Bezeichnungen im geladenen Seed sind sichtbar
+# verstuemmelt ("Buerobedar f", "Gas, Strom, Wasse r", "Fahrzeugkosten 18)
+# Sonstige Steuern"). Sie stammen aus einer maschinellen Auswertung der
+# DATEV-Unterlagen. Wo die Verstuemmelung die Bedeutung beruehrt, steht es in
+# der Spalte quelle.
+#
+# KEIN STEUERSCHLUESSEL BEI AUSGABEN, und das ist Absicht: Welcher Steuersatz
+# gilt, steht auf der Rechnung des Lieferanten und nicht an der Art der
+# Ausgabe. Ein Vorschlag hier waere eine Behauptung ueber fremde Rechnungen.
+# Bei Erloesen ist es umgekehrt — dort traegt das Konto den Satz im eigenen
+# Namen (8400 "Erloese 19 % USt").
+#
+# So korrigierst du: Zeile aendern, dann
+#     python app/seed/lade_kategorien.py
+#
+# Spalten:
+#   schluessel;bezeichnung;erlaeuterung;richtung;konto_nr;steuerschluessel_vorschlag;suchbegriffe;reihenfolge;quelle
+#
+schluessel;bezeichnung;erlaeuterung;richtung;konto_nr;steuerschluessel_vorschlag;suchbegriffe;reihenfolge;quelle
+
+# ===== AUSGABEN ==========================================================
+buerobedarf;Bürobedarf;Papier, Toner, Stifte, Ordner, Kleinkram fürs Büro;AUSGABE;4930;;papier toner stifte ordner druckerpapier bueromaterial;10;SKR03-Bezeichnung "Bürobedarf" (im Seed als "Bürobedar f" verstümmelt)
+fachliteratur;Fachliteratur;Bücher, Fachzeitschriften, digitale Medien;AUSGABE;4940;;buch buecher zeitschrift fachbuch abo ebook;20;SKR03-Bezeichnung "Zeitschriften, Bücher, digitale Medien (Fachliteratur)"
+telefon;Telefon;Mobilfunk und Festnetz;AUSGABE;4920;;handy mobilfunk festnetz telefonrechnung;30;SKR03-Bezeichnung "Telefon"
+internet;Internet;Anschluss, Hosting, Domains;AUSGABE;4925;;dsl glasfaser hosting domain webspace;40;SKR03-Bezeichnung "Internetkosten"
+porto;Porto und Versand;Briefmarken, Paketversand;AUSGABE;4910;;briefmarke paket dhl versand;50;SKR03-Bezeichnung "Porto"
+miete;Miete für Betriebsräume;Büro, Werkstatt, Lager — die Kaltmiete;AUSGABE;4210;;buero werkstatt lager kaltmiete gewerbemiete;60;SKR03-Bezeichnung "Miete (unbewegliche Wirtschaftsgüter)"
+nebenkosten;Nebenkosten der Räume;Betriebskosten, Hausgeld, Umlagen;AUSGABE;4200;;nebenkosten betriebskosten hausgeld umlage;70;SKR03-Bezeichnung "Raumkosten"
+energie;Strom, Gas, Wasser;Energie und Wasser für die Betriebsräume;AUSGABE;4240;;strom gas wasser energie heizung;80;SKR03-Bezeichnung "Gas, Strom, Wasser" (im Seed als "Wasse r" verstümmelt)
+reinigung;Reinigung;Reinigungskraft, Reinigungsmittel;AUSGABE;4250;;putzen reinigungskraft gebaeudereinigung;90;SKR03-Bezeichnung "Reinigung"
+werbung;Werbung und Marketing;Anzeigen, Flyer, Onlinewerbung;AUSGABE;4600;;anzeige flyer google ads marketing werbung;100;SKR03-Bezeichnung "Werbekosten"
+bewirtung;Bewirtung;Geschäftsessen mit Kunden oder Partnern;AUSGABE;4650;;restaurant geschaeftsessen essen kunde bewirtung;110;SKR03-Bezeichnung "Bewirtungskosten"
+reisekosten;Reisekosten;Fahrt, Übernachtung, Verpflegung auf Dienstreisen;AUSGABE;4670;;dienstreise hotel bahn flug uebernachtung;120;SKR03-Bezeichnung "Reisekosten Unternehmer"
+fortbildung;Fortbildung;Seminare, Kurse, Konferenzen;AUSGABE;4945;;seminar kurs schulung konferenz weiterbildung;130;SKR03-Bezeichnung "Fortbildungskosten"
+beratung;Rechts- und Beratungskosten;Anwalt, Unternehmensberatung;AUSGABE;4950;;anwalt rechtsanwalt berater notar;140;SKR03-Bezeichnung "Rechts- und Beratungskosten"
+buchfuehrung;Buchführung und Steuerberatung;Steuerberater, Buchhaltungsbüro;AUSGABE;4955;;steuerberater buchhaltung lohnbuchhaltung;150;SKR03-Bezeichnung "Buchführungskosten"
+fahrzeug_betrieb;Fahrzeugkosten;Sprit, Wartung, Reparatur am Betriebsfahrzeug;AUSGABE;4530;;benzin diesel tanken werkstatt reifen inspektion;160;SKR03-Bezeichnung "Laufende Fahrzeug-Betriebskosten"
+fahrzeug_versicherung;Kfz-Versicherung;Versicherung für das Betriebsfahrzeug;AUSGABE;4520;;kfz versicherung haftpflicht kasko;170;SKR03-Bezeichnung "Fahrzeug-Versicherungen"
+beitraege;Beiträge und Gebühren;Kammer, Verband, Berufsgenossenschaft;AUSGABE;4380;;ihk kammer verband mitgliedsbeitrag berufsgenossenschaft;180;SKR03-Bezeichnung "Beiträge"
+reparatur;Reparatur und Instandhaltung;Instandsetzung von Geräten und Einrichtung;AUSGABE;4809;;reparatur instandhaltung wartung;190;SKR03-Bezeichnung "Sonstige Reparaturen und Instandhaltungen"
+bankgebuehren;Bankgebühren;Kontoführung, Überweisungsentgelte;AUSGABE;4970;;kontofuehrung bankgebuehr entgelt;200;SKR03-Bezeichnung "Nebenkosten des Geldverkehrs"
+mieten_geraete;Miete für Geräte;Leasing und Miete beweglicher Sachen;AUSGABE;4960;;leasing geraetemiete maschinenmiete;210;SKR03-Bezeichnung "Mieten für Einrichtungen (bewegliche Wirtschaftsgüter)"
+sonstige_ausgabe;Sonstige Betriebsausgabe;Was in keine andere Kategorie passt;AUSGABE;4900;;sonstiges verschiedenes;900;SKR03-Bezeichnung "Sonstige betriebliche Aufwendungen"
+
+# ===== EINNAHMEN =========================================================
+# Hier traegt das Konto den Steuersatz im eigenen Namen — der Vorschlag ist
+# aus der Kontobezeichnung ableitbar und nicht geraten.
+erloes_19;Erlös mit 19 % Umsatzsteuer;Der Regelfall bei Waren und Dienstleistungen;EINNAHME;8400;3;umsatz erloes rechnung honorar verkauf;10;SKR03-Bezeichnung "Erlöse 19 % USt"
+erloes_7;Erlös mit 7 % Umsatzsteuer;Ermäßigter Satz — prüfe, ob er für deine Leistung gilt;EINNAHME;8300;2;umsatz erloes ermaessigt buch lebensmittel;20;SKR03-Bezeichnung "Erlöse 7 % USt"
+erloes_ohne_ust;Erlös ohne Umsatzsteuer;Als Kleinunternehmer nach § 19 UStG oder bei steuerfreien Umsätzen;EINNAHME;8290;0;kleinunternehmer steuerfrei ohne umsatzsteuer;30;SKR03-Bezeichnung "Erlöse 0 % USt"
+
+# ===== ZAHLUNGSWEGE ======================================================
+# Die Gegenseite. Bewusst nur bezahlte Wege: Bei der Einnahmen-Ueberschuss-
+# Rechnung zaehlt der Zahlungszeitpunkt (§ 11 EStG), nicht das Rechnungsdatum.
+# Eine Kategorie "auf Rechnung, noch offen" wuerde zu Buchungen im falschen
+# Jahr einladen.
+bank;Bank;Überweisung, Lastschrift, Karte;ZAHLUNGSWEG;1200;;bank ueberweisung lastschrift girokonto karte;10;SKR03-Bezeichnung "Bank"
+kasse;Bar;Bargeld aus der Kasse;ZAHLUNGSWEG;1000;;bar bargeld kasse;20;SKR03-Bezeichnung "Kasse"
+privat_bezahlt;Privat bezahlt;Du hast eine Betriebsausgabe privat bezahlt, zum Beispiel mit einer privaten Kreditkarte oder vom Privatkonto. Gebucht wird gegen Privateinlage (1890): kein Umsatz, kein Gewinn, die Ausgabe zählt trotzdem. Welches Datum bei Kreditkarten zählt (Kauftag oder Abbuchung), ist nicht belegt und mit der Kanzlei zu klären.;ZAHLUNGSWEG;1890;;privat privateinlage kreditkarte karte privatkonto selbst bezahlt;30;SKR03-Bezeichnung "Privateinlagen" (Konto 1890, in skr03_konten.csv als "Privateinlagen Entnahmen" mit anhängender Spaltenüberschrift), UNGEPRÜFT

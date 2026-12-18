@@ -1,0 +1,49 @@
+# Stammdaten der Abschreibung — ALLE Werte sind unverifiziert.
+#
+# Wertgrenzen und Nutzungsdauern sind Steuerrecht und aendern sich. Die
+# GWG-Grenze stieg 2018 von 410 auf 800 Euro; Nutzungsdauern stehen in den
+# amtlichen AfA-Tabellen des Bundesfinanzministeriums, die hier nicht
+# geprueft vorliegen. Deshalb traegt jede Zeile verifiziert=nein, und die
+# Anwendung kennzeichnet das sichtbar.
+#
+# So korrigierst du: Zeile aendern, dann
+#     python app/seed/lade_afa.py
+#
+# Alte Anlagegueter behalten die Grenze ihres Anschaffungsjahres — deshalb
+# werden Grenzen NICHT ueberschrieben, sondern mit gueltig_bis beendet und
+# eine neue Zeile angehaengt.
+#
+# Zeilenarten:
+#   GRENZE;schluessel;betrag;gueltig_ab;gueltig_bis;rechtsgrundlage
+#   METHODE;schluessel;bezeichnung;pro_rata;dauer_jahre;aufwandskonto;anlagekonto;verzeichnispflicht;reihenfolge;rechtsgrundlage;erlaeuterung;fundstelle
+#   (METHODE.fundstelle optional, leer = nicht belegt: URL und Abschnitt der Primaerquelle)
+#   ND;stichwort;jahre;anlagekonto;aufwandskonto;fundstelle
+
+# --- Wertgrenzen ---------------------------------------------------------
+GRENZE;SOFORTAUFWAND_BIS;250.00;2018-01-01;;§ 6 Abs. 2 Satz 4 EStG (Verzeichnispflicht erst darüber)
+GRENZE;GWG_BIS;800.00;2018-01-01;;§ 6 Abs. 2 EStG
+GRENZE;SAMMELPOSTEN_VON;250.01;2018-01-01;;§ 6 Abs. 2a EStG
+GRENZE;SAMMELPOSTEN_BIS;1000.00;2018-01-01;;§ 6 Abs. 2a EStG
+
+# --- Abschreibungsmethoden ----------------------------------------------
+METHODE;SOFORTAUFWAND;Sofort als Aufwand;nein;1;4980;0480;nein;10;§ 6 Abs. 2 EStG;Bis zur unteren Wertgrenze wird der volle Betrag im Anschaffungsjahr Aufwand. ZU PRÜFEN: Konto 4980 trägt im Seed die verschmolzene Bezeichnung "Sonstiger Betriebsbedarf Genossenschaftliche Rückvergütung" — die Kontonummer ist gegen die DATEV-Doku zu prüfen. Ob für diesen Fall wirklich kein Verzeichnis zu führen ist, ebenfalls.
+METHODE;GWG;Geringwertiges Wirtschaftsgut;nein;1;4855;0480;ja;20;§ 6 Abs. 2 EStG;Voller Abzug im Anschaffungsjahr, aber mit Verzeichnispflicht nach § 6 Abs. 2 Satz 4 EStG.
+METHODE;SAMMELPOSTEN;Sammelposten über 5 Jahre;nein;5;4862;0485;ja;30;§ 6 Abs. 2a EStG;Wahlrecht statt GWG. Wird mit vollem Fünftel im Jahr der Bildung aufgelöst — nicht monatsgenau. Das Wahlrecht gilt einheitlich für alle Güter eines Jahres.
+METHODE;LINEAR;Lineare AfA über die Nutzungsdauer;ja;;4830;;nein;40;§ 7 Abs. 1 EStG;Gleichmäßige Verteilung über die betriebsgewöhnliche Nutzungsdauer. Im Anschaffungsjahr nur anteilig, gerechnet ab dem Anschaffungsmonat (§ 7 Abs. 1 Satz 4 EStG).
+
+# --- Nutzungsdauern (Vorschlagswerte) ------------------------------------
+# Fundstelle bezeichnet die amtliche Quelle, gegen die zu pruefen ist.
+ND;Computer, Notebook, Tablet;3;0420;4830;AfA-Tabelle AV / BMF-Schreiben zu digitalen Wirtschaftsgütern
+ND;Monitor, Drucker, Peripherie;3;0420;4830;AfA-Tabelle AV / BMF-Schreiben zu digitalen Wirtschaftsgütern
+ND;Software;3;0027;4822;AfA-Tabelle AV — Achtung: der Kontenrahmen führt "EDV-Software" doppelt (0027 und 0044), welches gemeint ist, ist zu prüfen
+ND;Smartphone, Mobiltelefon;5;0420;4830;AfA-Tabelle AV
+ND;Büromöbel (Schreibtisch, Stuhl, Regal);13;0420;4830;AfA-Tabelle AV
+ND;Ladeneinrichtung;8;0430;4830;AfA-Tabelle AV
+ND;Werkzeuge;5;0440;4830;AfA-Tabelle AV
+ND;Pkw;6;0320;4832;AfA-Tabelle AV
+ND;Lkw, Transporter;9;0350;4832;AfA-Tabelle AV
+ND;Fahrrad, E-Bike;7;0380;4832;AfA-Tabelle AV
+ND;Maschinen (allgemein);10;0210;4830;AfA-Tabelle AV
+ND;Kaffeemaschine, Küchengeräte;7;0410;4830;AfA-Tabelle AV
+ND;Fotoausrüstung, Kamera;7;0410;4830;AfA-Tabelle AV
+ND;Klimagerät, Heizgerät;11;0410;4830;AfA-Tabelle AV

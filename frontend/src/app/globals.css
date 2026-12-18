@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+/* Erscheinungsbild nach der Vorlage "Ledgerline" (RoboNuggets Design Systems,
+   sites/ledger, CC BY 4.0, skool.com/robonuggets): Papierweiss, Tinte, ein tiefes Gruen, feine Haarlinien und
+   fast eckige Kanten. Umgesetzt, indem die Farbskalen umdefiniert werden, die
+   alle Seiten bereits verwenden (stone, teal, red). So bleibt jede Seite
+   unveraendert und sieht trotzdem gleich aus — und die Hell-Dunkel-Stufen
+   behalten ihre Bedeutung, weil die Skalen in derselben Richtung laufen.
+
+   Schriften: Newsreader fuer Ueberschriften, IBM Plex Mono fuer Betraege und
+   Beschriftungen. Beide liegen als Dateien im Abbild (fontsource, siehe
+   layout.tsx) — SECURITY.md: "Kein Google Fonts (Selbst-hosten)". Fliesstext
+   bleibt in der Systemschrift, weil Laien darin am leichtesten lesen. */
+@theme inline {
+  --font-sans:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-serif: "Newsreader Variable", Georgia, "Times New Roman", serif;
+  --font-mono:
+    "IBM Plex Mono", ui-monospace, "Cascadia Mono", "Segoe UI Mono", "SF Mono",
+    Menlo, Consolas, monospace;
+}
+
+@theme {
+  /* Papier und Tinte. 50 ist der Seitenhintergrund, 950 der dunkle Grund. */
+  --color-stone-50: #faf8f4;
+  --color-stone-100: #f3f0e9;
+  --color-stone-200: #e3ded3;
+  --color-stone-300: #cbc5b7;
+  --color-stone-400: #a5a196;
+  --color-stone-500: #8a867c;
+  --color-stone-600: #6a675f;
+  --color-stone-700: #4a4842;
+  --color-stone-800: #33322e;
+  --color-stone-900: #1f1e1b;
+  --color-stone-950: #141412;
+
+  /* Das Ledgerline-Gruen: 700 ist die Akzentfarbe, 800 die tiefe Variante. */
+  --color-teal-50: #eef6f0;
+  --color-teal-100: #d6ebdd;
+  --color-teal-200: #b0d8bf;
+  --color-teal-300: #80bf9b;
+  --color-teal-400: #4cc08c;
+  --color-teal-500: #2f9d6c;
+  --color-teal-600: #17875a;
+  --color-teal-700: #0f7a4d;
+  --color-teal-800: #0a5c3a;
+  --color-teal-900: #084a2f;
+  --color-teal-950: #05301e;
+
+  /* Rot fuer Verluste und Fehler, warm wie die Vorlage. */
+  --color-red-50: #fbf1ef;
+  --color-red-100: #f5dcd8;
+  --color-red-200: #ebb9b2;
+  --color-red-300: #de8f85;
+  --color-red-400: #d0685c;
+  --color-red-500: #c14a3e;
+  --color-red-600: #b53c32;
+  --color-red-700: #b0342b;
+  --color-red-800: #8e2a23;
+  --color-red-900: #6d211b;
+  --color-red-950: #3d130f;
+
+  /* Fast eckig, wie gedruckte Tabellen. Pillen (rounded-full) bleiben rund. */
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+/* Seitentitel in der Serifenschrift der Vorlage. Mittlere Staerke statt fett:
+   Newsreader wirkt in 500 schon kraeftig genug. */
+h1,
+h2:not(.uppercase),
+h3:not(.uppercase) {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: 1.875rem;
+  line-height: 1.15;
+}
+
+/* Versalien-Beschriftungen (Kopfzeilen ueber Abschnitten, Kennzahl-Titel)
+   werden zur Schreibmaschinenzeile der Vorlage. Die Klasse "uppercase" ist
+   der Haken: Sie steht in der App genau an diesen Stellen und nirgends sonst. */
+.uppercase {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+::selection {
+  background: #0f7a4d;
+  color: #faf8f4;
+}
+
+/* Zahlen in Tabellen und Betragsfeldern muessen untereinander stehen, sonst
+   verrutschen die Spalten. In einer Buchhaltung ist das kein Schoenheitsdetail. */
+.zahlen {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+}
+
+/* Der Fokus muss immer sichtbar sein, sonst verlieren Tastaturnutzer die
+   Orientierung (WCAG 2.4.7). Der Browser-Standard wird nicht ausgeblendet,
+   sondern verstaerkt. */
+:focus-visible {
+  outline: 2px solid #0f7a4d;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Die Dachzeile ueber jedem Seitentitel bekommt den kurzen Strich davor, wie
+   die "Kicker" der Vorlage. */
+.uppercase.tracking-widest.text-teal-800::before {
+  content: "";
+  display: inline-block;
+  width: 1.5rem;
+  height: 1px;
+  margin-right: 0.6rem;
+  vertical-align: middle;
+  background: currentColor;
+}

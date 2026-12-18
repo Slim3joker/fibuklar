@@ -1,0 +1,34 @@
+# Abschlussweg je Kontenbereich (SKR03) — KONTEN-02.
+#
+# ALLE Zeilen sind UNVERIFIZIERT. Die Bereiche und Kontonummern stehen im
+# Kontenrahmen (skr03_konten.csv, DATEV Art.-Nr. 11174), die ZUORDNUNG zu
+# einem Weg ist ein Vorschlag vom 25.10.2026 und noch nicht gegen DATEV oder
+# in der Kanzlei geprueft. Gepruefte Zeilen bekommen in der letzten Spalte
+# "true" und in der Fundstelle, wogegen geprueft wurde.
+#
+# Es gilt der ENGSTE Bereich, der ein Konto enthaelt. Gleich enge Bereiche
+# duerfen sich nicht ueberschneiden (prueft lade_kontenabschluss.py).
+#
+# Wege:
+#   VORTRAG       Bestandskonto, Saldo wird ins naechste Jahr vorgetragen
+#   ERFOLG        Aufwand oder Ertrag, geht in die Gewinnermittlung ein
+#   UMSATZSTEUER  wird ueber die Umsatzsteuer-Voranmeldung verrechnet
+#   UEBERTRAG     wird zum Jahresende auf ziel_konto uebertragen
+#   AUSGLEICHEN   Verrechnungskonto, Saldo muss zum Jahresende 0 sein
+#   STATISTIK     Vortrags- und statistische Konten, kein Abschluss
+#
+# konto_von;konto_bis;weg;ziel_konto;erlaeuterung;fundstelle;verifiziert
+0000;0999;VORTRAG;;Anlage- und Kapitalkonto: Der Saldo wird ins nächste Wirtschaftsjahr vorgetragen.;Vorschlag 25.10.2026, ungeprüft;false
+1000;1999;VORTRAG;;Bestandskonto (Geld, Forderungen, Verbindlichkeiten): Der Saldo wird ins nächste Wirtschaftsjahr vorgetragen.;Vorschlag 25.10.2026, ungeprüft;false
+1360;1360;AUSGLEICHEN;;Geldtransit: Was hier gebucht wird, muss auf der Gegenseite ankommen. Zum Jahresende muss der Saldo 0 sein.;Vorschlag 25.10.2026, ungeprüft;false
+1590;1590;AUSGLEICHEN;;Durchlaufende Posten: Geld, das nur weitergereicht wird. Zum Jahresende muss der Saldo 0 sein, sonst ist etwas noch nicht zugeordnet.;Vorschlag 25.10.2026, ungeprüft;false
+1792;1792;AUSGLEICHEN;;Sonstige Verrechnungskonten (Interimskonten): Zwischenstation bis zur richtigen Buchung. Zum Jahresende muss der Saldo 0 sein.;Vorschlag 25.10.2026, ungeprüft;false
+1570;1588;UMSATZSTEUER;;Vorsteuer: Wird mit der Umsatzsteuer-Voranmeldung gegen die Umsatzsteuer verrechnet.;Vorschlag 25.10.2026, ungeprüft;false
+1770;1791;UMSATZSTEUER;;Umsatzsteuer: Wird mit der Umsatzsteuer-Voranmeldung verrechnet, die Zahllast geht ans Finanzamt.;Vorschlag 25.10.2026, ungeprüft;false
+1800;1899;UEBERTRAG;0880;Privatkonto: Entnahmen und Einlagen gehen nicht in den Gewinn ein. Beim Bilanzieren werden sie zum Jahresende auf das Kapitalkonto übertragen. Bei der EÜR gibt es keinen Kapitalabschluss, die Privatkonten dienen dann der Nachvollziehbarkeit.;Vorschlag 25.10.2026, ungeprüft;false
+2000;2999;ERFOLG;;Abgrenzungskonto (z. B. Zinsen, außerordentliche Posten): Geht in die Gewinnermittlung ein.;Vorschlag 25.10.2026, ungeprüft;false
+3000;3999;ERFOLG;;Wareneingang: Aufwand, geht in die Gewinnermittlung ein.;Vorschlag 25.10.2026, ungeprüft;false
+4000;4999;ERFOLG;;Betriebliche Aufwendung: Geht in die Gewinnermittlung ein (EÜR: Anlage EÜR, Bilanz: Gewinn- und Verlustrechnung).;Vorschlag 25.10.2026, ungeprüft;false
+7000;7999;VORTRAG;;Bestand an Erzeugnissen: Der Saldo wird ins nächste Wirtschaftsjahr vorgetragen.;Vorschlag 25.10.2026, ungeprüft;false
+8000;8999;ERFOLG;;Erlöskonto: Ertrag, geht in die Gewinnermittlung ein (EÜR: Anlage EÜR, Bilanz: Gewinn- und Verlustrechnung).;Vorschlag 25.10.2026, ungeprüft;false
+9000;9999;STATISTIK;;Vortrags- und statistisches Konto (z. B. Gegenkonto für den Anfangsbestand): Nimmt am Jahresabschluss nicht teil.;Vorschlag 25.10.2026, ungeprüft;false

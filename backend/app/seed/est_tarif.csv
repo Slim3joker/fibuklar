@@ -1,0 +1,78 @@
+# Einkommensteuertarif nach § 32a Abs. 1 EStG — jahresbezogene Konfiguration.
+#
+# Jede Zeile ist aus dem Gesetzestext der genannten Fundstelle ABGESCHRIEBEN,
+# nicht erinnert. Abgerufen und Ziffer fuer Ziffer verglichen am 11.10.2026:
+#
+#   2024, 2025: Amtliches Einkommensteuer-Handbuch des BMF, § 32a in der fuer
+#               den jeweiligen Veranlagungszeitraum geltenden Fassung
+#               https://esth.bundesfinanzministerium.de/esth/<jahr>/A-Einkommensteuergesetz/IV-Tarif-31-34b/Paragraf-32a/inhalt.html
+#   2026:       gesetze-im-internet.de, § 32a EStG („ab dem
+#               Veranlagungszeitraum 2026")
+#               https://www.gesetze-im-internet.de/estg/__32a.html
+#
+# Ein neues Jahr: Zeile ergaenzen, NICHT eine alte ueberschreiben. Die Zeile
+# fuer das laufende Jahr steht auf gesetze-im-internet.de, sobald das
+# Aenderungsgesetz verkuendet ist; fuer abgelaufene Jahre ist das Amtliche
+# Einkommensteuer-Handbuch des jeweiligen Jahres die Quelle. Danach
+#     python app/seed/lade_est_tarif.py
+# Der Lader prueft, dass der Tarif an den Zonengrenzen nicht springt, und laedt
+# sonst nichts.
+#
+# Die Formel (§ 32a Abs. 1 Satz 2 bis 6 EStG), x = zvE abgerundet auf volle Euro:
+#   Zone 1  bis grundfreibetrag:  0
+#   Zone 2  bis zone2_bis:        (zone2_faktor * y + zone2_summand) * y      y = (x - grundfreibetrag) / 10000
+#   Zone 3  bis zone3_bis:        (zone3_faktor * z + zone3_summand) * z + zone3_sockel      z = (x - zone2_bis) / 10000
+#   Zone 4  bis zone4_bis:        zone4_satz * x - zone4_abzug
+#   Zone 5  darueber:             zone5_satz * x - zone5_abzug
+#
+# Zeilenart:
+#   TARIF;jahr;grundfreibetrag;zone2_bis;zone2_faktor;zone2_summand;zone3_bis;zone3_faktor;zone3_summand;zone3_sockel;zone4_bis;zone4_satz;zone4_abzug;zone5_satz;zone5_abzug;rechtsgrundlage;fundstelle;geprueft_am
+#
+#   geprueft_am leer = Zeile wird als unverifiziert geladen und so angezeigt
+#
+# Solidaritaetszuschlag (§§ 3 Abs. 3 und 4 SolzG), ebenfalls abgeschrieben am
+# 11.10.2026:
+#
+#   Freigrenzen: Bundesgesetzblatt 2024 I Nr. 449 (Gesetz vom 23.12.2024).
+#               Artikel 3 ersetzt „36 260 Euro" durch „39 900 Euro" und
+#               „18 130 Euro" durch „19 950 Euro" (ab VZ 2025, § 6 Abs. 26
+#               SolzG) und nennt damit auch den Stand davor, der nach § 6
+#               Abs. 24 SolzG ab VZ 2024 gilt. Artikel 4 ersetzt durch
+#               „40 700 Euro" und „20 350 Euro" (ab VZ 2026, § 6 Abs. 27 SolzG).
+#               https://www.recht.bund.de/bgbl/1/2024/449/VO.html
+#               2026 zusaetzlich gegen gesetze-im-internet.de, § 3 SolzG.
+#   Saetze:      § 4 SolzG, gesetze-im-internet.de (5,5 Prozent; hoechstens
+#               11,9 Prozent des Unterschiedsbetrags zur Freigrenze), in dieser
+#               Fassung anzuwenden ab VZ 2021 (§ 6 Abs. 21 SolzG).
+#
+# Zeilenart:
+#   SOLZ;jahr;freigrenze_einzel;freigrenze_splitting;zuschlagsatz;milderungssatz;rechtsgrundlage;fundstelle;geprueft_am
+#
+#   freigrenze_einzel    = § 3 Abs. 3 Satz 1 Nr. 2 SolzG („in anderen Faellen")
+#   freigrenze_splitting = § 3 Abs. 3 Satz 1 Nr. 1 SolzG (§ 32a Abs. 5 und 6 EStG)
+#   Saetze in Prozent, wie im Gesetz.
+
+TARIF;2024;11784;17005;954.80;1400;66760;181.19;2397;991.21;277825;0.42;10636.31;0.45;18971.06;§ 32a Abs. 1 EStG in der ab dem Veranlagungszeitraum 2024 geltenden Fassung;Amtliches Einkommensteuer-Handbuch 2024 (BMF), § 32a;2026-10-11
+TARIF;2025;12096;17443;932.30;1400;68480;176.64;2397;1015.13;277825;0.42;10911.92;0.45;19246.67;§ 32a Abs. 1 EStG in der ab dem Veranlagungszeitraum 2025 geltenden Fassung;Amtliches Einkommensteuer-Handbuch 2025 (BMF), § 32a;2026-10-11
+TARIF;2026;12348;17799;914.51;1400;69878;173.10;2397;1034.87;277825;0.42;11135.63;0.45;19470.38;§ 32a Abs. 1 EStG in der ab dem Veranlagungszeitraum 2026 geltenden Fassung;gesetze-im-internet.de, § 32a EStG, abgerufen am 11.10.2026;2026-10-11
+
+SOLZ;2024;18130;36260;5.5;11.9;§ 3 Abs. 3 und § 4 SolzG in der ab dem Veranlagungszeitraum 2024 geltenden Fassung;BGBl. 2024 I Nr. 449, Artikel 3 (bisheriger Wortlaut), § 6 Abs. 24 SolzG;2026-10-11
+SOLZ;2025;19950;39900;5.5;11.9;§ 3 Abs. 3 und § 4 SolzG in der ab dem Veranlagungszeitraum 2025 geltenden Fassung;BGBl. 2024 I Nr. 449, Artikel 3;2026-10-11
+SOLZ;2026;20350;40700;5.5;11.9;§ 3 Abs. 3 und § 4 SolzG in der ab dem Veranlagungszeitraum 2026 geltenden Fassung;BGBl. 2024 I Nr. 449, Artikel 4, sowie gesetze-im-internet.de, § 3 SolzG;2026-10-11
+
+# Arbeitnehmer-Pauschbetrag (§ 9a EStG), abgeschrieben am 20.10.2026:
+#
+#   2024, 2025: Amtliches Einkommensteuer-Handbuch des BMF, § 9a, je Jahr:
+#               1.230 Euro; Satz 3 (Gewerkschaftsbeitraege) gibt es dort nicht.
+#               https://esth.bundesfinanzministerium.de/esth/<jahr>/A-Einkommensteuergesetz/II-Einkommen-2-24b/4-Ueberschuss-der-Einnahmen-ueber-die-Wk-8-9a/Paragraf-9a/inhalt.html
+#   2026:       gesetze-im-internet.de, § 9a EStG: 1 230 Euro, neuer Satz 3
+#               „Beitragszahlungen an Gewerkschaften ... werden neben den
+#               Pauschbetraegen ... beruecksichtigt". Erstmals fuer den
+#               Veranlagungszeitraum 2026 nach § 52 Abs. 1 EStG (kein eigener
+#               Absatz fuer § 9a in § 52).
+#
+# Zeilenart:
+#   ANPB;jahr;betrag;gewerkschaft_daneben(ja/nein);rechtsgrundlage;fundstelle;geprueft_am
+ANPB;2024;1230;nein;§ 9a Satz 1 Nr. 1 Buchst. a und Satz 2 EStG in der für den Veranlagungszeitraum 2024 geltenden Fassung;Amtliches Einkommensteuer-Handbuch 2024 (BMF), § 9a;2026-10-20
+ANPB;2025;1230;nein;§ 9a Satz 1 Nr. 1 Buchst. a und Satz 2 EStG in der für den Veranlagungszeitraum 2025 geltenden Fassung;Amtliches Einkommensteuer-Handbuch 2025 (BMF), § 9a;2026-10-20
+ANPB;2026;1230;ja;§ 9a Satz 1 Nr. 1 Buchst. a, Satz 2 und 3 EStG in der ab dem Veranlagungszeitraum 2026 geltenden Fassung (§ 52 Abs. 1 EStG);gesetze-im-internet.de, § 9a und § 52 EStG, abgerufen am 20.10.2026;2026-10-20

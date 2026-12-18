@@ -1,0 +1,263 @@
+# Anlage EÜR — Formularjahrgang 2026.
+#
+# ZWEI DINGE, ZWEI PRUEFSTAENDE — wie im Jahrgang 2025 bewusst getrennt:
+#
+# 1. ZEILEN (Nummer und Bezeichnung) sind GEGEN DEN AMTLICHEN VORDRUCK GEPRUEFT:
+#    BMF-Schreiben vom 01.09.2026, IV C 6 - S 2142/00024/010/001, „Anlage EÜR
+#    2026" samt Anleitung, abgerufen am 14.10.2026:
+#    https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2026-09-01-anlage-EUER-2026.pdf
+#
+#    Gegenueber 2025 ist im Ausgabenteil eine Zeile hinzugekommen: Zeile 27
+#    „Bildung Rücklage Tierbewertung bei Land- und Forstwirten (Übertrag aus
+#    Zeile 18 der Anlage LuF)". Daraus folgt fuer die Nummern:
+#      - Zeilen 1 bis 26 und Zeile 28 (Übertrag) unveraendert,
+#      - „Waren, Rohstoffe und Hilfsstoffe" von 27 auf 29,
+#      - alles ab der Zeile 29 des Jahrgangs 2025 um eins nach hinten.
+#    Gegengeprueft an den Querverweisen des Vordrucks 2026 („Übertrag in Zeile
+#    77", „Summe Zeilen 24 bis 27 und Zeilen 29 bis 61", „in Zeile 42
+#    enthaltene Erhaltungsaufwendungen", „Übertrag aus Zeile 103/106") und an
+#    den Ueberschriften der Anleitung (Sammelposten Zeile 38, Restbuchwert
+#    Zeile 39, Schuldzinsen Zeilen 56 und 57). Jede Bezeichnung unten steht
+#    woertlich im Vordruck 2026. Deshalb `verifiziert = ja`.
+#
+#    Die Zeile 27 selbst steht hier nicht: Ihr ist kein Konto zugeordnet (sie
+#    ist ein Übertrag aus der Anlage LuF, die FibuKlar nicht kennt).
+#
+# 2. ZUORDNUNGEN (welches SKR03-Konto in welche Zeile) sind unveraendert aus
+#    dem Jahrgang 2025 uebernommen — nur die Zeilennummern sind nachgezogen.
+#    Sie bleiben NICHT gegen DATEV geprueft; alles, was dazu in eur_2025.csv
+#    steht, gilt hier genauso.
+#
+# Die Erlaeuterungen und Kommentare unten sind dieselben wie 2025, die darin
+# genannten Zeilennummern sind auf den Vordruck 2026 umgestellt.
+#
+# So korrigierst du: Zeile ändern, dann
+#     python app/seed/lade_eur.py 2026
+#
+# Zeilenarten und Spalten: siehe eur_2025.csv.
+
+ZEILE;2026;12;Betriebseinnahmen als umsatzsteuerlicher Kleinunternehmer (nach § 19 Abs. 1 UStG);BETRIEBSEINNAHMEN;120;BMF v. 01.09.2026, Anlage EÜR 2026;Ohne Beträge laut Zeilen 18 bis 22. Nur bei Anwendung der Kleinunternehmerregelung — dann bleiben die Zeilen 15 bis 17 in der Regel leer.;ja
+# Dieselben Erlöskonten wie Zeile 15 und 16 — aber nur in der anderen
+# Besteuerungswelt. Die beiden Zuordnungen können sich nicht überschneiden,
+# weil nie beide Filter zugleich zutreffen. Der Lader prüft das je Welt.
+MAP;2026;12;8000;8099;SALDO;;1;KLEINUNTERNEHMER
+MAP;2026;12;8100;8199;SALDO;;1;KLEINUNTERNEHMER
+MAP;2026;12;8200;8599;SALDO;;1;KLEINUNTERNEHMER
+MAP;2026;12;8700;8799;SALDO;;1;KLEINUNTERNEHMER
+ZEILE;2026;15;Umsatzsteuerpflichtige Betriebseinnahmen (ohne solche zum ermäßigten Steuersatz von 0 %);BETRIEBSEINNAHMEN;150;BMF v. 01.09.2026, Anlage EÜR 2026;Netto, ohne die vereinnahmte Umsatzsteuer — die steht gesondert in Zeile 17.;ja
+MAP;2026;15;8000;8099;SALDO;;1;REGELBESTEUERUNG
+MAP;2026;15;8200;8599;SALDO;;1;REGELBESTEUERUNG
+MAP;2026;15;8700;8799;SALDO;;1;REGELBESTEUERUNG
+ZEILE;2026;16;Betriebseinnahmen, die umsatzsteuerfrei (§ 4 UStG) oder nicht umsatzsteuerbar sind oder dem Steuersatz von 0 % unterliegen oder für die der Leistungsempfänger die Umsatzsteuer nach § 13b UStG schuldet;BETRIEBSEINNAHMEN;160;BMF v. 01.09.2026, Anlage EÜR 2026;;ja
+MAP;2026;16;8100;8199;SALDO;;1;REGELBESTEUERUNG
+ZEILE;2026;17;Vereinnahmte Umsatzsteuer sowie Umsatzsteuer auf unentgeltliche Wertabgaben;BETRIEBSEINNAHMEN;170;BMF v. 01.09.2026, Anlage EÜR 2026;Bei der Einnahmen-Überschuss-Rechnung ist die vereinnahmte Umsatzsteuer eine Betriebseinnahme (§ 4 Abs. 3 EStG, Bruttomethode) — kein durchlaufender Posten.;ja
+MAP;2026;17;1770;1779;ZAHLUNGSSTROM;H;1;REGELBESTEUERUNG
+ZEILE;2026;18;Vom Finanzamt erstattete und ggf. verrechnete Umsatzsteuer;BETRIEBSEINNAHMEN;180;BMF v. 01.09.2026, Anlage EÜR 2026;Die Gegenrichtung zu Zeile 59. Beide werden brutto ausgewiesen, nicht saldiert. Die 10-Tage-Regel (§ 11 Abs. 1 Satz 2 EStG) ist zu beachten.;ja
+MAP;2026;18;1780;1789;ZAHLUNGSSTROM;H;1;REGELBESTEUERUNG
+# 1790 und 1791 (Umsatzsteuerverbindlichkeiten Vorjahr / frühere Jahre) laufen wie 1780 bis 1789:
+# Die Erstattung aus der Jahreserklärung steht im Haben. Fehlte bis 15.11.2026 (EUR-18-01).
+MAP;2026;18;1790;1791;ZAHLUNGSSTROM;H;1;REGELBESTEUERUNG
+ZEILE;2026;19;Veräußerung oder Entnahme von Anlagevermögen;BETRIEBSEINNAHMEN;190;BMF v. 01.09.2026, Anlage EÜR 2026;;ja
+MAP;2026;19;8800;8899;SALDO;;1
+ZEILE;2026;20;Private Kfz-Nutzung;BETRIEBSEINNAHMEN;200;BMF v. 01.09.2026, Anlage EÜR 2026;Gespeist aus den beiden SKR03-Konten mit dem Zusatz (FahrzeugNutzung) — gebucht über die Maske „Unentgeltliche Wertabgabe". Die 1-%-Automatik fehlt weiterhin (S6.11, nach MVP1).;ja
+MAP;2026;20;8921;8921;SALDO;;1
+MAP;2026;20;8924;8924;SALDO;;1
+ZEILE;2026;21;Sonstige Sach-, Nutzungs- und Leistungsentnahmen;BETRIEBSEINNAHMEN;210;BMF v. 01.09.2026, Anlage EÜR 2026;Unentgeltliche Wertabgaben ohne die Kfz-Nutzung (die steht in Zeile 20). Der Bereich endet bewusst bei 8949: ab 8950 folgen nicht steuerbare Umsätze, Bestandsveränderungen und aktivierte Eigenleistungen — das sind keine Entnahmen.;ja
+MAP;2026;21;8900;8920;SALDO;;1
+MAP;2026;21;8922;8923;SALDO;;1
+MAP;2026;21;8925;8949;SALDO;;1
+
+# ===== 2. BETRIEBSAUSGABEN ===============================================
+ZEILE;2026;29;Waren, Rohstoffe und Hilfsstoffe einschließlich der Nebenkosten;BETRIEBSAUSGABEN;290;BMF v. 01.09.2026, Anlage EÜR 2026;;ja
+# 3100-3199 („Aufwendungen für bezogene Leistungen" im SKR03) sind ausgespart
+# — sie gehören in Zeile 30.
+MAP;2026;29;3000;3099;SALDO;;1
+MAP;2026;29;3200;3949;SALDO;;1
+ZEILE;2026;30;Bezogene Fremdleistungen;BETRIEBSAUSGABEN;300;BMF v. 01.09.2026, Anlage EÜR 2026;Bis zum Abgleich mit dem Vordruck hatte diese Zeile keine einzige Zuordnung.;ja
+MAP;2026;30;3100;3199;SALDO;;1
+MAP;2026;30;4909;4909;SALDO;;1
+ZEILE;2026;31;Ausgaben für eigenes Personal (z. B. Gehälter, Löhne und Versicherungsbeiträge);BETRIEBSAUSGABEN;310;BMF v. 01.09.2026, Anlage EÜR 2026;Laut Anleitung auch die Aufwendungen für Reisen von Arbeitnehmern (4660-4669).;ja
+MAP;2026;31;4100;4199;SALDO;;1
+MAP;2026;31;4660;4669;SALDO;;1
+
+# ----- Absetzung für Abnutzung (Zeilen 32 bis 39) ---------------------------
+ZEILE;2026;32;AfA auf Grundstücke/grundstücksgleiche Rechte;BETRIEBSAUSGABEN;320;BMF v. 01.09.2026, Anlage EÜR 2026;Ohne die AfA auf das häusliche Arbeitszimmer (4833) — die gehört laut Anleitung in Zeile 66.;ja
+MAP;2026;32;4831;4831;SALDO;;1
+MAP;2026;32;4841;4841;SALDO;;1
+ZEILE;2026;33;AfA auf immaterielle Wirtschaftsgüter;BETRIEBSAUSGABEN;330;BMF v. 01.09.2026, Anlage EÜR 2026;Hierher gehört u. a. die AfA auf Software, die der AfA-Lauf auf 4822 bucht.;ja
+MAP;2026;33;4822;4829;SALDO;;1
+ZEILE;2026;34;AfA auf bewegliche Wirtschaftsgüter;BETRIEBSAUSGABEN;340;BMF v. 01.09.2026, Anlage EÜR 2026;ZU PRÜFEN (Zuordnung): 4859 (Abzugsbetrag § 6b EStG) und 4866-4899 (Abschreibungen auf Finanzanlagen und Umlaufvermögen) sind keine AfA auf bewegliche Wirtschaftsgüter und stehen hier nur, weil sie vor dem Abgleich schon hier standen.;ja
+MAP;2026;34;4820;4821;SALDO;;1
+MAP;2026;34;4830;4830;SALDO;;1
+MAP;2026;34;4832;4832;SALDO;;1
+MAP;2026;34;4834;4840;SALDO;;1
+MAP;2026;34;4842;4850;SALDO;;1
+MAP;2026;34;4857;4861;SALDO;;1
+MAP;2026;34;4863;4899;SALDO;;1
+ZEILE;2026;35;Sonderabschreibungen nach § 7b EStG und § 7g Abs. 5 und 6 EStG;BETRIEBSAUSGABEN;350;BMF v. 01.09.2026, Anlage EÜR 2026;;ja
+MAP;2026;35;4851;4852;SALDO;;1
+MAP;2026;35;4856;4856;SALDO;;1
+ZEILE;2026;36;Herabsetzungsbeträge nach § 7g Abs. 2 Satz 3 EStG;BETRIEBSAUSGABEN;360;BMF v. 01.09.2026, Anlage EÜR 2026;Erläuterungen auf gesondertem Blatt.;ja
+MAP;2026;36;4853;4854;SALDO;;1
+ZEILE;2026;37;Aufwendungen für geringwertige Wirtschaftsgüter nach § 6 Abs. 2 EStG;BETRIEBSAUSGABEN;370;BMF v. 01.09.2026, Anlage EÜR 2026;;ja
+MAP;2026;37;4855;4855;SALDO;;1
+ZEILE;2026;38;Auflösung Sammelposten nach § 6 Abs. 2a EStG;BETRIEBSAUSGABEN;380;BMF v. 01.09.2026, Anlage EÜR 2026;;ja
+MAP;2026;38;4862;4862;SALDO;;1
+ZEILE;2026;39;Restbuchwerte der ausgeschiedenen Anlagegüter;BETRIEBSAUSGABEN;390;BMF v. 01.09.2026, Anlage EÜR 2026;Bei Verkauf, Entnahme oder Verschrottung der Restbuchwert als Betriebsausgabe — nicht für Wirtschaftsgüter des Sammelpostens (Anleitung zu Zeile 39). Die Anlagenabgänge Finanzanlagen (2312/2313, 2317/2318) sind bewusst nicht zugeordnet.;ja
+MAP;2026;39;2310;2311;SALDO;;1
+MAP;2026;39;2315;2316;SALDO;;1
+
+# ----- Raumkosten und sonstige Grundstücksaufwendungen (Zeilen 40 bis 43) ---
+ZEILE;2026;40;Miete/Pacht für Geschäftsräume und betrieblich genutzte Grundstücke;BETRIEBSAUSGABEN;400;BMF v. 01.09.2026, Anlage EÜR 2026;ZU PRÜFEN (Zuordnung): Heizung, Strom, Reinigung und sonstige Raumkosten (4230-4280) stehen hier mit der Miete — ob sie in Zeile 42 gehören, ist nicht entschieden. Ausgespart: 4212 (Zeile 41), 4287 (Zeile 67), 4288 (Zeile 66) und 4289 (nicht abziehbar, siehe unten).;ja
+MAP;2026;40;4200;4211;SALDO;;1
+MAP;2026;40;4213;4286;SALDO;;1
+MAP;2026;40;4290;4299;SALDO;;1
+ZEILE;2026;41;Aufwendungen für doppelte Haushaltsführung (z. B. Miete);BETRIEBSAUSGABEN;410;BMF v. 01.09.2026, Anlage EÜR 2026;Verpflegungsmehraufwendungen gehören laut Anleitung nicht hierher, sondern in Zeile 65.;ja
+MAP;2026;41;4212;4212;SALDO;;1
+ZEILE;2026;42;Sonstige Aufwendungen für betrieblich genutzte Grundstücke (ohne Schuldzinsen und AfA);BETRIEBSAUSGABEN;420;BMF v. 01.09.2026, Anlage EÜR 2026;;ja
+MAP;2026;42;4366;4366;SALDO;;1
+MAP;2026;42;4801;4801;SALDO;;1
+
+# ----- Sonstige unbeschränkt abziehbare Betriebsausgaben (Zeilen 44 bis 61) --
+ZEILE;2026;44;Aufwendungen für Telekommunikation (z. B. Telefon, Internet);BETRIEBSAUSGABEN;440;BMF v. 01.09.2026, Anlage EÜR 2026;Porto (4910) gehört laut Vordruck zu den Arbeitsmitteln (Zeile 52) und stand bis zum Abgleich hier.;ja
+MAP;2026;44;4920;4929;SALDO;;1
+ZEILE;2026;45;Übernachtungs- und Reisenebenkosten bei Geschäftsreisen des Steuerpflichtigen;BETRIEBSAUSGABEN;450;BMF v. 01.09.2026, Anlage EÜR 2026;Verpflegung gehört in Zeile 65, Fahrtkosten in die Zeilen 69 ff., Reisen von Arbeitnehmern in Zeile 31 (Anleitung zu Zeile 45).;ja
+MAP;2026;45;4676;4676;SALDO;;1
+ZEILE;2026;46;Fortbildungskosten (ohne Reisekosten);BETRIEBSAUSGABEN;460;BMF v. 01.09.2026, Anlage EÜR 2026;;ja
+MAP;2026;46;4945;4945;SALDO;;1
+ZEILE;2026;47;Kosten für Rechts- und Steuerberatung, Buchführung;BETRIEBSAUSGABEN;470;BMF v. 01.09.2026, Anlage EÜR 2026;;ja
+MAP;2026;47;4950;4957;SALDO;;1
+ZEILE;2026;48;Miete/Leasing für bewegliche Wirtschaftsgüter (ohne Kfz);BETRIEBSAUSGABEN;480;BMF v. 01.09.2026, Anlage EÜR 2026;;ja
+MAP;2026;48;4810;4810;SALDO;;1
+MAP;2026;48;4960;4965;SALDO;;1
+ZEILE;2026;49;Erhaltungsaufwendungen (z. B. Instandhaltung, Wartung, Reparatur, ohne solche für Gebäude und Kfz);BETRIEBSAUSGABEN;490;BMF v. 01.09.2026, Anlage EÜR 2026;;ja
+MAP;2026;49;4800;4800;SALDO;;1
+MAP;2026;49;4805;4805;SALDO;;1
+MAP;2026;49;4809;4809;SALDO;;1
+ZEILE;2026;50;Beiträge, Gebühren, Abgaben und Versicherungen (ohne solche für Gebäude und Kfz);BETRIEBSAUSGABEN;500;BMF v. 01.09.2026, Anlage EÜR 2026;;ja
+MAP;2026;50;4360;4365;SALDO;;1
+MAP;2026;50;4380;4395;SALDO;;1
+ZEILE;2026;51;Laufende EDV-Kosten (z. B. Beratung, Wartung, Reparatur);BETRIEBSAUSGABEN;510;BMF v. 01.09.2026, Anlage EÜR 2026;;ja
+MAP;2026;51;4806;4806;SALDO;;1
+ZEILE;2026;52;Arbeitsmittel (z. B. Bürobedarf, Porto, Fachliteratur);BETRIEBSAUSGABEN;520;BMF v. 01.09.2026, Anlage EÜR 2026;;ja
+MAP;2026;52;4910;4919;SALDO;;1
+MAP;2026;52;4930;4944;SALDO;;1
+ZEILE;2026;53;Kosten für Abfallbeseitigung und Entsorgung;BETRIEBSAUSGABEN;530;BMF v. 01.09.2026, Anlage EÜR 2026;;ja
+MAP;2026;53;4969;4969;SALDO;;1
+ZEILE;2026;54;Kosten für Verpackung und Transport;BETRIEBSAUSGABEN;540;BMF v. 01.09.2026, Anlage EÜR 2026;;ja
+MAP;2026;54;4710;4739;SALDO;;1
+ZEILE;2026;55;Werbekosten (z. B. Inserate, Werbespots, Plakate);BETRIEBSAUSGABEN;550;BMF v. 01.09.2026, Anlage EÜR 2026;;ja
+MAP;2026;55;4600;4629;SALDO;;1
+ZEILE;2026;57;Übrige Schuldzinsen;BETRIEBSAUSGABEN;570;BMF v. 01.09.2026, Anlage EÜR 2026;ZU PRÜFEN (Zuordnung): Zinsen für gesondert aufgenommene Darlehen zur Finanzierung von Anlagevermögen gehören in Zeile 56. Die Konten unterscheiden das nicht — ohne Angabe läuft alles hierher.;ja
+MAP;2026;57;2100;2149;SALDO;;1
+ZEILE;2026;58;Gezahlte und nach § 15 UStG abziehbare Vorsteuerbeträge;BETRIEBSAUSGABEN;580;BMF v. 01.09.2026, Anlage EÜR 2026;Bruttomethode: die gezahlte Vorsteuer ist eine Betriebsausgabe.;ja
+MAP;2026;58;1570;1579;ZAHLUNGSSTROM;S;1
+ZEILE;2026;59;An das Finanzamt gezahlte und ggf. verrechnete Umsatzsteuer;BETRIEBSAUSGABEN;590;BMF v. 01.09.2026, Anlage EÜR 2026;Die Gegenrichtung zu Zeile 18. Die 10-Tage-Regel (§ 11 Abs. 2 Satz 2 EStG) ist zu beachten.;ja
+MAP;2026;59;1780;1789;ZAHLUNGSSTROM;S;1
+# Gegenrichtung zu Zeile 18: Zahlung aus der Jahreserklärung steht im Soll (EUR-18-01).
+MAP;2026;59;1790;1791;ZAHLUNGSSTROM;S;1
+ZEILE;2026;61;Übrige unbeschränkt abziehbare Betriebsausgaben;BETRIEBSAUSGABEN;610;BMF v. 01.09.2026, Anlage EÜR 2026;Sammelzeile für alles, was keiner eigenen Zeile zugeordnet ist.;ja
+MAP;2026;61;4000;4099;SALDO;;1
+MAP;2026;61;4300;4359;SALDO;;1
+MAP;2026;61;4367;4379;SALDO;;1
+MAP;2026;61;4396;4396;SALDO;;1
+MAP;2026;61;4398;4499;SALDO;;1
+MAP;2026;61;4633;4634;SALDO;;1
+MAP;2026;61;4639;4649;SALDO;;1
+MAP;2026;61;4653;4653;SALDO;;1
+MAP;2026;61;4656;4659;SALDO;;1
+MAP;2026;61;4670;4671;SALDO;;1
+MAP;2026;61;4675;4675;SALDO;;1
+MAP;2026;61;4677;4678;SALDO;;1
+MAP;2026;61;4680;4680;SALDO;;1
+MAP;2026;61;4682;4699;SALDO;;1
+MAP;2026;61;4700;4709;SALDO;;1
+MAP;2026;61;4740;4799;SALDO;;1
+MAP;2026;61;4802;4804;SALDO;;1
+MAP;2026;61;4807;4808;SALDO;;1
+MAP;2026;61;4811;4819;SALDO;;1
+MAP;2026;61;4900;4908;SALDO;;1
+MAP;2026;61;4946;4949;SALDO;;1
+MAP;2026;61;4958;4959;SALDO;;1
+MAP;2026;61;4966;4968;SALDO;;1
+MAP;2026;61;4970;4999;SALDO;;1
+
+# ----- Beschränkt abziehbare Betriebsausgaben (Zeilen 63 bis 68) ------------
+#
+# Der Vordruck hat hier ZWEI Spalten: „nicht abziehbar" und „abziehbar". In die
+# Summe der Betriebsausgaben geht nur die Spalte „abziehbar". Die nicht
+# abziehbaren Konten stehen seit Migration 0034 mit `spalte NICHT_ABZIEHBAR` in
+# ihrer Zeile — nur dort, wo die Anleitung die Zeile eindeutig nennt. Die
+# uebrigen (4397, 4655, 4672, 4679) bleiben unten als LUECKE.
+#
+# Laut Anleitung sind die hier genannten Betriebsausgaben auch dann in diesen
+# Zeilen einzutragen, wenn sie vollstaendig abziehbar sind — deshalb stehen die
+# abzugsfaehigen Geschenke (4630-4632, 4638) jetzt in Zeile 63 und nicht mehr
+# in der Sammelzeile.
+ZEILE;2026;63;Geschenke;BETRIEBSAUSGABEN;630;BMF v. 01.09.2026, Anlage EÜR 2026;Abziehbar: 4630-4632, 4638. Nicht abziehbar (über der Freigrenze): 4635-4637.;ja
+MAP;2026;63;4630;4632;SALDO;;1
+MAP;2026;63;4638;4638;SALDO;;1
+MAP;2026;63;4635;4637;SALDO;;1;;NICHT_ABZIEHBAR
+ZEILE;2026;64;Bewirtungsaufwendungen;BETRIEBSAUSGABEN;640;BMF v. 01.09.2026, Anlage EÜR 2026;Abziehbar 70 % (4650), nicht abziehbar 30 % (4654). Bewirtungen über die Bewirtungsmaske sind bereits geteilt — ein von Hand voll auf 4650 gebuchter Betrag wird NICHT gekürzt.;ja
+MAP;2026;64;4650;4650;SALDO;;1
+MAP;2026;64;4654;4654;SALDO;;1;;NICHT_ABZIEHBAR
+ZEILE;2026;65;Verpflegungsmehraufwendungen;BETRIEBSAUSGABEN;650;BMF v. 01.09.2026, Anlage EÜR 2026;Auch die bei doppelter Haushaltsführung (Anleitung zu Zeile 41).;ja
+MAP;2026;65;4674;4674;SALDO;;1
+MAP;2026;65;4681;4681;SALDO;;1
+ZEILE;2026;66;Aufwendungen für ein häusliches Arbeitszimmer;BETRIEBSAUSGABEN;660;BMF v. 01.09.2026, Anlage EÜR 2026;Abziehbarer Teil: die Jahrespauschale (1.260 €, von der App auf 4288 gebucht) ODER die tatsächlichen Aufwendungen — zu denen laut Anleitung auch die AfA (4833) gehört.;ja
+MAP;2026;66;4288;4288;SALDO;;1
+MAP;2026;66;4833;4833;SALDO;;1
+# Der nicht abziehbare Teil gehoert laut Anleitung zu Zeile 66 ebenfalls in
+# diese Zeile, Spalte „nicht abziehbar". Bis zum Abgleich stand 4289 in der
+# Mietzeile und senkte den Gewinn.
+MAP;2026;66;4289;4289;SALDO;;1;;NICHT_ABZIEHBAR
+ZEILE;2026;67;Tagespauschale für die Tätigkeit in der häuslichen Wohnung;BETRIEBSAUSGABEN;670;BMF v. 01.09.2026, Anlage EÜR 2026;6 € je Tag, höchstens 1.260 € im Jahr — die App bucht auf 4287.;ja
+MAP;2026;67;4287;4287;SALDO;;1
+ZEILE;2026;68;Sonstige beschränkt abziehbare Betriebsausgaben;BETRIEBSAUSGABEN;680;BMF v. 01.09.2026, Anlage EÜR 2026;Abziehbar 4651, nicht abziehbar 4652 (die SKR03-Bezeichnungen entsprechen der Zeile wörtlich).;ja
+MAP;2026;68;4651;4651;SALDO;;1
+MAP;2026;68;4652;4652;SALDO;;1;;NICHT_ABZIEHBAR
+
+# ----- Kfz-Kosten und andere Fahrtkosten (Zeilen 69 bis 74) ----------------
+# Bis zum Abgleich lief 4500-4599 geschlossen in eine Zeile, die es im Vordruck
+# nicht gibt. Aufgeteilt nach den SKR03-Bezeichnungen.
+ZEILE;2026;69;Leasingkosten;BETRIEBSAUSGABEN;690;BMF v. 01.09.2026, Anlage EÜR 2026;;ja
+MAP;2026;69;4570;4579;SALDO;;1
+ZEILE;2026;70;Steuern, Versicherungen und Maut;BETRIEBSAUSGABEN;700;BMF v. 01.09.2026, Anlage EÜR 2026;;ja
+MAP;2026;70;4510;4529;SALDO;;1
+MAP;2026;70;4560;4569;SALDO;;1
+ZEILE;2026;71;Sonstige tatsächliche Fahrtkosten ohne AfA und Zinsen (z. B. Reparaturen, Wartungen, Treibstoff, Kosten für Flugstrecken, Kosten für öffentliche Verkehrsmittel);BETRIEBSAUSGABEN;710;BMF v. 01.09.2026, Anlage EÜR 2026;;ja
+MAP;2026;71;4500;4509;SALDO;;1
+MAP;2026;71;4530;4559;SALDO;;1
+MAP;2026;71;4580;4589;SALDO;;1
+MAP;2026;71;4595;4599;SALDO;;1
+MAP;2026;71;4673;4673;SALDO;;1
+ZEILE;2026;72;Fahrtkosten für nicht zum Betriebsvermögen gehörende Fahrzeuge (Nutzungseinlage);BETRIEBSAUSGABEN;720;BMF v. 01.09.2026, Anlage EÜR 2026;;ja
+MAP;2026;72;4590;4594;SALDO;;1
+
+# ===== BEWUSSTE LUECKEN + LUECKENLOSIGKEIT ===============================
+#
+# Nicht abziehbare Betriebsausgaben, deren Zeile die Anleitung NICHT eindeutig
+# nennt. Sie mindern den Gewinn nicht und stehen im Block der nicht
+# zugeordneten Konten; der Grund nennt die wahrscheinliche Zeile, geraten wird
+# sie nicht. (4289, 4635-4637, 4652 und 4654 stehen seit Migration 0034 in der
+# Spalte „nicht abziehbar" ihrer Zeile, siehe oben.)
+LUECKE;2026;4397;4397;Verspätungszuschläge und Zwangsgelder, nicht abziehbar (§ 4 Abs. 5 S. 1 Nr. 8 EStG) — Zeile 68, Spalte nicht abziehbar (ZU PRÜFEN)
+LUECKE;2026;4655;4655;Werbe-/Repräsentationskosten, nicht abziehbar (§ 4 Abs. 5 S. 1 Nr. 7 EStG) — Zeile 68 oder 74 (ZU PRÜFEN)
+LUECKE;2026;4672;4672;Reisekosten Unternehmer, nicht abziehbarer Anteil (§ 4 Abs. 5 S. 1 Nr. 5 EStG) — Zeile 65, Spalte nicht abziehbar (ZU PRÜFEN)
+LUECKE;2026;4679;4679;Fahrten Wohnung–Betriebsstätte, nicht abziehbarer Anteil (§ 4 Abs. 5 S. 1 Nr. 6 EStG) — Zeilen 73/74 (ZU PRÜFEN)
+#
+# Der gesamte Bereich der Betriebsausgaben ist damit lueckenlos: jedes
+# Erfolgskonto von 4000 bis 4999 ist entweder einer Zeile zugeordnet oder oben
+# als bewusste Luecke deklariert. Klasse 2 und die noch nicht gebauten Teile
+# der Klasse 8 (z. B. 8600-8699 sonstige betriebliche Ertraege) sind BEWUSST
+# NICHT zugesichert — das ist offene Sprint-7-Arbeit, kein Off-by-one.
+LUECKENLOS;2026;4000;4999
+
+# ===== ERGEBNIS ==========================================================
+# Die App fuehrt aus Teil 3 des Vordrucks („Ermittlung des Gewinns") nur die
+# Summen. Die Korrekturen der Zeilen 79 bis 90 (steuerfreie Einnahmen,
+# Investitionsabzugsbetraege, Wechsel der Gewinnermittlungsart) rechnet sie
+# nicht — der Gewinn entspricht Zeile 91 deshalb nur, wenn diese leer sind.
+ZEILE;2026;23;Summe Betriebseinnahmen;ERGEBNIS;230;BMF v. 01.09.2026, Anlage EÜR 2026;;ja
+ZEILE;2026;76;Summe Betriebsausgaben;ERGEBNIS;760;BMF v. 01.09.2026, Anlage EÜR 2026;Nur die abziehbaren Beträge — die Spalte „nicht abziehbar" der Zeilen 63 bis 68 geht nicht in die Summe.;ja
+ZEILE;2026;91;Übertrag (Summe/Differenz Zeilen 77 bis 90);ERGEBNIS;910;BMF v. 01.09.2026, Anlage EÜR 2026;Hier: Betriebseinnahmen minus Betriebsausgaben. Entspricht Zeile 91 nur, wenn die Zeilen 79 bis 90 (steuerfreie Einnahmen, Investitionsabzugsbeträge, Hinzurechnungen) leer sind — die rechnet die App nicht.;ja

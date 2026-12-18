@@ -1,0 +1,52 @@
+# Beschraenkt abziehbare Betriebsausgaben (S6.14) — jahresbezogene Konfiguration.
+#
+# ALLE Werte sind UNVERIFIZIERT. Prozentsaetze, Freigrenzen, Konten und
+# Geltungszeitraeume stammen aus der Projektspezifikation (SPEC.md § 2 und § 7)
+# und dem allgemeinen Kenntnisstand, sind aber NICHT gegen den Gesetzestext
+# der jeweiligen Fassung, DATEV und die amtliche Anleitung zur Anlage EUeR
+# geprueft. Sie werden dem Nutzer beim Buchen als ungeprueft gekennzeichnet.
+#
+# ZU PRUEFEN, bevor jemand sich auf die Zahlen verlaesst:
+#   - Geschenke: Freigrenze 50 EUR je Empfaenger und Wirtschaftsjahr fuer
+#     Wirtschaftsjahre, die nach dem 31.12.2023 beginnen (Wachstumschancengesetz
+#     vom 27.03.2024, § 52 Abs. 6 S. 10 EStG). Davor 35 EUR. Das Datum 2004-01-01
+#     fuer den Beginn der 35-EUR-Zeile ist NICHT belegt — es dient nur dazu,
+#     dass alte Jahre ueberhaupt eine Regel finden. Freigrenze, nicht Freibetrag.
+#   - Geschenke: Netto- oder Bruttowert? Bei Vorsteuerabzugsberechtigung zaehlt
+#     der Nettowert, sonst der Bruttowert (R 9b Abs. 2 S. 3 EStR, R 4.10 Abs. 3
+#     EStR). Der Dienst rechnet so; die Fundstelle ist zu pruefen.
+#   - Geschenke: Beim Ueberschreiten der Freigrenze ist auch die Vorsteuer nicht
+#     abziehbar (§ 15 Abs. 1a S. 1 UStG). Der Dienst bucht dann ohne
+#     Steuerschluessel. Zu pruefen.
+#   - Geschenke: Konten 4630 (abzugsfaehig) und 4635 (nicht abzugsfaehig) sind
+#     die SKR03-Konten „ohne § 37b EStG". Wer die Pauschalierung nach § 37b
+#     waehlt, bucht auf 4631/4636 — das kann diese Maske noch nicht.
+#   - Bewirtung: 70 % abziehbar seit dem VZ 2004 (davor 80 %). Das Datum
+#     2004-01-01 ist aus dem Gedaechtnis und zu pruefen.
+#   - Bewirtung ausschliesslich eigener Mitarbeiter: 100 % abziehbar, weil
+#     § 4 Abs. 5 S. 1 Nr. 2 nur die Bewirtung aus GESCHAEFTLICHEM Anlass kuerzt.
+#     Das Aufwandskonto dafuer ist OFFEN (SPEC.md ESTG-04: „nicht raten"). Hier
+#     steht vorlaeufig 4650 ohne Split — gegen den DATEV-Kontenplan pruefen, ob
+#     die Kanzlei ein eigenes Konto (z. B. im Bereich 4140 freiwillige soziale
+#     Aufwendungen) nimmt.
+#   - Die nicht abziehbaren Anteile (4654, 4635 und die uebrigen sieben) sind
+#     in eur_2025.csv NICHT mehr den Zeilen der abziehbaren Betriebsausgaben
+#     zugeordnet (das taten sie bis 20.09.2026 und senkten still den Gewinn).
+#     Sie sind dort jetzt als bewusste LUECKE deklariert und erscheinen im Block
+#     der nicht zugeordneten Konten. In WELCHE amtliche Zeile der Anlage EUeR
+#     sie gehoeren, ist weiterhin offen und nur von Hand gegen die amtliche
+#     Anleitung zu klaeren.
+#
+# So korrigierst du: Zeile aendern, dann
+#     python app/seed/lade_abzugsregel.py
+#
+# Zeilenart:
+#   REGEL;art;bezeichnung;gueltig_ab;gueltig_bis;abziehbar_prozent;freigrenze;konto_abziehbar;konto_nicht_abziehbar;paragraph;rechtsgrundlage;fundstelle;erlaeuterung
+#
+#   abziehbar_prozent gesetzt = Aufteilung des Betrags (Bewirtung)
+#   freigrenze gesetzt        = alles oder nichts je Empfaenger und Jahr (Geschenke)
+
+REGEL;BEWIRTUNG_GESCHAEFTLICH;Bewirtung aus geschäftlichem Anlass;2004-01-01;;70.00;;4650;4654;§ 4 Abs. 5 S. 1 Nr. 2 EStG;§ 4 Abs. 5 S. 1 Nr. 2 EStG in der ab VZ 2004 geltenden Fassung;abzugsregel.csv, ZU PRÜFEN;70 % der angemessenen Aufwendungen sind Betriebsausgabe, 30 % nicht. Die Vorsteuer bleibt zu 100 % abziehbar (§ 15 Abs. 1a S. 2 UStG). Ohne Nachweis von Ort, Tag, Teilnehmern und Anlass entfällt der Abzug vollständig.
+REGEL;BEWIRTUNG_MITARBEITER;Bewirtung ausschließlich eigener Mitarbeiter;2004-01-01;;100.00;;4650;;§ 4 Abs. 4 EStG;"§ 4 Abs. 5 S. 1 Nr. 2 EStG erfasst nur die Bewirtung aus geschäftlichem Anlass; rein betriebliche Bewirtung bleibt voll abziehbar";abzugsregel.csv, ZU PRÜFEN (Konto offen, SPEC ESTG-04);Betriebsveranstaltung, Arbeitsessen ohne externe Gäste. Sobald ein einziger Geschäftspartner dabei ist, gilt die gesamte Rechnung als geschäftlich veranlasst.
+REGEL;GESCHENK;Geschenke an Geschäftspartner;2024-01-01;;;50.00;4630;4635;§ 4 Abs. 5 S. 1 Nr. 1 EStG;§ 4 Abs. 5 S. 1 Nr. 1 EStG i. d. F. des Wachstumschancengesetzes v. 27.03.2024;abzugsregel.csv, ZU PRÜFEN;Freigrenze 50 EUR je Empfänger und Wirtschaftsjahr. Wird sie überschritten, ist das gesamte Geschenk nicht abziehbar — auch die früheren an denselben Empfänger im selben Jahr. Netto bei Vorsteuerabzug, sonst brutto.
+REGEL;GESCHENK;Geschenke an Geschäftspartner;2004-01-01;2023-12-31;;35.00;4630;4635;§ 4 Abs. 5 S. 1 Nr. 1 EStG;§ 4 Abs. 5 S. 1 Nr. 1 EStG in der bis VZ 2023 geltenden Fassung;abzugsregel.csv, ZU PRÜFEN;Freigrenze 35 EUR je Empfänger und Wirtschaftsjahr bis einschließlich 2023.

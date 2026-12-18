@@ -1,0 +1,63 @@
+# FibuKlar — Entwicklungs-Stack
+#
+# Enthaelt bewusst nur Datenbank und Objektspeicher. Backend und Frontend
+# laufen in der Entwicklung direkt auf dem Rechner (schnellerer Reload).
+#
+# Kein Docker auf dem Entwicklungsrechner? Zwei Wege:
+#   a) Docker Desktop installieren, dann "docker compose up -d"
+#   b) Diese beiden Dienste auf einem Server im eigenen Netz betreiben und in
+#      backend/.env die Hostnamen auf dessen Adresse zeigen lassen.
+
+services:
+  postgres:
+    # 16, weil die Spec darauf festgelegt ist. Row-Level Security und die
+    # Trigger aus Migration 0001 laufen ab 9.5 bzw. 8, also kein Zwang zu 16 —
+    # aber eine Fibu-DB wechselt man nicht beilaeufig, also gleich festnageln.
+    image: postgres:16-alpine
+    container_name: fibuklar-postgres
+    environment:
+      POSTGRES_DB: fibuklar
+      POSTGRES_USER: fibuklar
+      # Nur fuer die lokale Entwicklung. Produktion bekommt ein Secret,
+      # niemals einen Wert aus einer eingecheckten Datei.
+      POSTGRES_PASSWORD: entwicklung_nur_lokal
+      # Deutsche Sortierung und Zeitzone, damit Auswertungen lokal so
+      # sortieren wie spaeter in Produktion.
+      TZ: Europe/Berlin
+      PGTZ: Europe/Berlin
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fibuklar -d fibuklar"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  minio:
+    # Belegarchiv. S3-kompatibel, self-hosted, damit keine Belege bei einem
+    # US-Anbieter liegen (DSGVO, SECURITY.md §7).
+    image: minio/minio:latest
+    container_name: fibuklar-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: fibuklar
+      MINIO_ROOT_PASSWORD: entwicklung_nur_lokal
+      TZ: Europe/Berlin
+    ports:
+      - "9000:9000"   # S3-API
+      - "9001:9001"   # Web-Konsole
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  minio_data:

@@ -1,0 +1,78 @@
+# BWA-Gliederung fuer den SKR03 — FibuKlar-Zuordnung, NICHT die DATEV-Standard-BWA 01.
+#
+# Woher die Bereiche stammen: Sie sind aus dem geladenen SKR03-Kontenrahmen
+# abgeleitet worden, indem die Hunderterbloecke und ihre Gruppenueberschriften
+# ausgewertet wurden (z. B. traegt 4200 die Ueberschrift "Raumkosten", 4500
+# "Fahrzeugkosten", ab 4822 beginnen die "Abschreibungen"). Das ist Evidenz
+# aus dem Kontenrahmen selbst — aber es ist NICHT die verbindliche DATEV-
+# Zuordnung. Die steht im DATEV-Standard-BWA-Schema und liegt hier nicht
+# geprueft vor. Deshalb: verifiziert=nein bei allen Bereichen.
+#
+# So korrigierst du eine Zuordnung: Zeile aendern, dann
+#     python app/seed/lade_bwa.py
+# Der Lader ersetzt die Bereiche vollstaendig und traegt konto.bwa_position
+# neu ein. Ueberschneiden sich zwei Bereiche, bricht er ab, statt Betraege
+# doppelt zu zaehlen.
+#
+# Spalten:
+#   art          GRUPPE oder BEREICH
+#   GRUPPE:      schluessel, bezeichnung, ertrag_aufwand, stufe, reihenfolge, erlaeuterung
+#   BEREICH:     schluessel, von, bis, verifiziert
+#
+# Die Stufen bilden die Kaskade:
+#   GESAMTLEISTUNG          -> was das Unternehmen erwirtschaftet hat
+#   ROHERTRAG               -> abzueglich des dafuer eingekauften Materials
+#   BETRIEBLICHER_ROHERTRAG -> zuzueglich sonstiger betrieblicher Ertraege
+#   DECKUNGSBEITRAG         -> abzueglich der VARIABLEN (umsatzabhaengigen) Kosten
+#   BETRIEBSERGEBNIS        -> abzueglich der FESTEN Kosten
+#   VORLAEUFIGES_ERGEBNIS   -> zuzueglich/abzueglich neutraler Posten
+#
+# Variabel vs. fest ist eine betriebswirtschaftliche Einordnung, KEINE aus dem
+# SKR03 ableitbare Tatsache — die DATEV-Standard-BWA 01 kennt keine
+# Deckungsbeitragszeile. Als variabel gefuehrt werden hier Warenabgabe,
+# Fahrzeug sowie Werbe- und Reisekosten (umsatznah); alles andere fest. Diese
+# Wahl ist bewusst und steht wie die uebrigen Zuordnungen auf verifiziert=nein.
+art;schluessel;a;b;c;d
+GRUPPE;UMSATZ;Umsatzerlöse;ERTRAG;GESAMTLEISTUNG;10;Erlöse aus Lieferungen und Leistungen, netto
+BEREICH;UMSATZ;8000;8599;nein
+GRUPPE;ERLOESSCHMAELERUNG;Erlösschmälerungen;ERTRAG;GESAMTLEISTUNG;20;Skonti, Boni und Rabatte. Stehen auf Ertragskonten, werden im Soll gebucht und mindern die Erlöse dadurch von selbst.
+BEREICH;ERLOESSCHMAELERUNG;8700;8799;nein
+GRUPPE;WERTABGABE;Unentgeltliche Wertabgaben;ERTRAG;GESAMTLEISTUNG;30;Private Nutzung betrieblicher Güter — steuerlich Betriebseinnahme, auch wenn kein Geld geflossen ist.
+BEREICH;WERTABGABE;8900;8999;nein
+GRUPPE;BESTANDSVERAENDERUNG;Bestandsveränderungen;ERTRAG;GESAMTLEISTUNG;40;Bei der Einnahmen-Überschuss-Rechnung regelmäßig ohne Bewegung — dort gibt es keine Bestandsbewertung.
+BEREICH;BESTANDSVERAENDERUNG;3950;3969;nein
+GRUPPE;WARENEINSATZ;Wareneinsatz und Fremdleistungen;AUFWAND;ROHERTRAG;100;Wareneingang, Roh-, Hilfs- und Betriebsstoffe, bezogene Leistungen
+BEREICH;WARENEINSATZ;3000;3949;nein
+GRUPPE;SONST_ERLOES;Sonstige betriebliche Erlöse;ERTRAG;BETRIEBLICHER_ROHERTRAG;200;
+BEREICH;SONST_ERLOES;8600;8699;nein
+GRUPPE;PERSONAL;Personalkosten;AUFWAND;BETRIEBSERGEBNIS;300;Löhne, Gehälter, gesetzliche und freiwillige Sozialaufwendungen
+BEREICH;PERSONAL;4100;4199;nein
+GRUPPE;RAUM;Raumkosten;AUFWAND;BETRIEBSERGEBNIS;310;Miete, Nebenkosten, Reinigung, Instandhaltung betrieblicher Räume
+BEREICH;RAUM;4200;4299;nein
+GRUPPE;STEUERN_VERSICHERUNG;Betriebliche Steuern, Versicherungen, Beiträge;AUFWAND;BETRIEBSERGEBNIS;320;Enthält auch die nicht abziehbare Vorsteuer (4300–4320).
+BEREICH;STEUERN_VERSICHERUNG;4300;4399;nein
+GRUPPE;FAHRZEUG;Fahrzeugkosten;AUFWAND;DECKUNGSBEITRAG;340;Kfz-Steuer, Versicherung, Betriebskosten, Reparaturen, Leasing. Hier als variabel geführt (umsatznah).
+BEREICH;FAHRZEUG;4500;4599;nein
+GRUPPE;WERBUNG_REISE;Werbe- und Reisekosten;AUFWAND;DECKUNGSBEITRAG;350;Enthält Bewirtung und Geschenke — beide nur teilweise abzugsfähig (§ 4 Abs. 5 EStG). Die BWA zeigt den vollen Aufwand. Hier als variabel geführt (umsatznah).
+BEREICH;WERBUNG_REISE;4600;4699;nein
+GRUPPE;WARENABGABE;Kosten der Warenabgabe;AUFWAND;DECKUNGSBEITRAG;360;Verpackung, Ausgangsfracht, Verkaufsprovisionen. Klassisch variabel (fällt je Verkauf an).
+BEREICH;WARENABGABE;4700;4799;nein
+GRUPPE;REPARATUR;Reparaturen und Instandhaltung;AUFWAND;BETRIEBSERGEBNIS;370;Ohne Fahrzeuge und ohne betriebliche Räume — die stehen in ihren eigenen Blöcken.
+BEREICH;REPARATUR;4800;4819;nein
+GRUPPE;ABSCHREIBUNG;Abschreibungen;AUFWAND;BETRIEBSERGEBNIS;380;AfA auf Anlagevermögen und Sofortabschreibung geringwertiger Wirtschaftsgüter
+BEREICH;ABSCHREIBUNG;4820;4899;nein
+GRUPPE;SONST_KOSTEN;Sonstige Kosten;AUFWAND;BETRIEBSERGEBNIS;390;Porto, Telefon, Bürobedarf, Fachliteratur, Fortbildung, Buchführungs- und Beratungskosten
+BEREICH;SONST_KOSTEN;4000;4099;nein
+BEREICH;SONST_KOSTEN;4400;4499;nein
+BEREICH;SONST_KOSTEN;4900;4999;nein
+GRUPPE;ZINSAUFWAND;Zinsaufwand;AUFWAND;VORLAEUFIGES_ERGEBNIS;500;
+BEREICH;ZINSAUFWAND;2100;2149;nein
+GRUPPE;ZINSERTRAG;Zins- und Beteiligungserträge;ERTRAG;VORLAEUFIGES_ERGEBNIS;510;
+BEREICH;ZINSERTRAG;2594;2699;nein
+GRUPPE;NEUTRAL_AUFWAND;Neutrale Aufwendungen;AUFWAND;VORLAEUFIGES_ERGEBNIS;520;Betriebsfremd, periodenfremd oder außerordentlich — sie sagen nichts über das laufende Geschäft aus.
+BEREICH;NEUTRAL_AUFWAND;2000;2099;nein
+BEREICH;NEUTRAL_AUFWAND;2150;2499;nein
+GRUPPE;NEUTRAL_ERTRAG;Neutrale Erträge;ERTRAG;VORLAEUFIGES_ERGEBNIS;530;
+BEREICH;NEUTRAL_ERTRAG;2500;2593;nein
+BEREICH;NEUTRAL_ERTRAG;2700;2799;nein
+BEREICH;NEUTRAL_ERTRAG;8800;8899;nein
